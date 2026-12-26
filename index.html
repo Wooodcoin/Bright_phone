@@ -184,7 +184,7 @@
     </div>
 
     <div id="authBox" class="admin-form">
-      <input type="email" id="adminEmail" placeholder="Твій email у Firebase Auth" />
+      <input type="email" id="adminEmail" placeholder="Твій email у Firebase Auth" value="victorywood85@gmail.com" />
       <input type="password" id="adminPassword" placeholder="Пароль" />
       <button class="btn btn-primary" id="loginBtn">Увійти</button>
     </div>
@@ -215,10 +215,18 @@
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const BOT_USERNAME = "your_bot_username";
+    // Заповни username бота (без @), коли створиш його для оплати через Telegram Stars
+    const BOT_USERNAME = "";
 
-    // Встав свій конфіг Firebase, щоб увімкнути додавання шпалер із сайту
-    const FIREBASE_CONFIG = null; // напр. { apiKey: "...", authDomain: "...", projectId: "..." }
+    const firebaseConfig = {
+      apiKey: "AIzaSyCyRnNe4gJ-I0lAo39sqQ8t0BfHXynrw_o",
+      authDomain: "bright-phone.firebaseapp.com",
+      projectId: "bright-phone",
+      storageBucket: "bright-phone.firebasestorage.app",
+      messagingSenderId: "678394463245",
+      appId: "1:678394463245:web:21fa39e93995ba3d664144",
+      measurementId: "G-KL3HE8M0L4"
+    };
 
     const svgPreview = (label, c1, c2) =>
       "data:image/svg+xml;utf8," +
@@ -237,14 +245,17 @@
       { id: "pack_amoled_02", title: "Pulse Rings Live Pack", type: "live", style: "amoled", res: "5 шт. · MP4 Loop", priceStars: 120, preview: svgPreview("PULSE LIVE", "#09142b", "#2de2e6") }
     ];
 
-    let db = null;
-    let auth = null;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
     const state = { filter: "all", style: null };
     const grid = document.getElementById("grid");
     const previewModal = document.getElementById("previewModal");
     const adminModal = document.getElementById("adminModal");
     const adminStatus = document.getElementById("adminStatus");
 
+    const hasBot = () => Boolean(BOT_USERNAME && BOT_USERNAME !== "your_bot_username");
     const tgLink = (id) => `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
 
     function render() {
@@ -257,7 +268,9 @@
       grid.innerHTML = list.map((item) => {
         const isLive = item.type === "live";
         const action = isLive
-          ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars || 150}</a>`
+          ? (hasBot()
+            ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars || 150}</a>`
+            : `<button class="btn btn-primary" type="button" data-open="${item.id}">★ ${item.priceStars || 150}</button>`)
           : `<a class="btn btn-ghost" href="${item.downloadUrl || "#"}" download>Скачати</a>`;
 
         return `
@@ -280,15 +293,14 @@
     }
 
     async function loadFromFirebase() {
-      if (!FIREBASE_CONFIG) return;
-      const app = initializeApp(FIREBASE_CONFIG);
-      auth = getAuth(app);
-      db = getFirestore(app);
-
-      const snap = await getDocs(collection(db, "wallpapers"));
-      if (!snap.empty) {
-        items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        render();
+      try {
+        const snap = await getDocs(collection(db, "wallpapers"));
+        if (!snap.empty) {
+          items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          render();
+        }
+      } catch (err) {
+        console.warn("Firestore read fallback:", err.message);
       }
 
       onAuthStateChanged(auth, (user) => {
@@ -324,10 +336,18 @@
       document.getElementById("modalMediaWrap").innerHTML = `<img class="modal-media" src="${item.preview}" alt="${item.title}" />`;
       const action = document.getElementById("modalAction");
       if (item.type === "live") {
-        action.textContent = `Купити за ${item.priceStars || 150} Stars у Telegram`;
-        action.href = tgLink(item.id);
         action.removeAttribute("download");
+        if (hasBot()) {
+          action.textContent = `Купити за ${item.priceStars || 150} Stars у Telegram`;
+          action.href = tgLink(item.id);
+          action.onclick = null;
+        } else {
+          action.textContent = "Telegram-бот ще не підключений";
+          action.href = "#";
+          action.onclick = (ev) => { ev.preventDefault(); };
+        }
       } else {
+        action.onclick = null;
         action.textContent = "Завантажити шпалери";
         action.href = item.downloadUrl || "#";
         action.setAttribute("download", "");
@@ -336,25 +356,25 @@
     });
 
     document.getElementById("openAdmin").addEventListener("click", () => {
-      if (!FIREBASE_CONFIG) {
-        adminStatus.textContent = "Спочатку встав FIREBASE_CONFIG у код (Firestore + Auth).";
-      }
+      if (!auth.currentUser) adminStatus.textContent = "";
       adminModal.showModal();
     });
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
-      if (!auth) return;
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById("adminEmail").value.trim(), document.getElementById("adminPassword").value);
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("adminEmail").value.trim(),
+          document.getElementById("adminPassword").value
+        );
       } catch (err) {
         adminStatus.textContent = err.message;
       }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", () => auth && signOut(auth));
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
     document.getElementById("saveItemBtn").addEventListener("click", async () => {
-      if (!db) return;
       const id = document.getElementById("itemId").value.trim();
       const payload = {
         title: document.getElementById("itemTitle").value.trim(),
@@ -369,9 +389,13 @@
         adminStatus.textContent = "Заповни ID, назву та URL прев'ю.";
         return;
       }
-      await setDoc(doc(db, "wallpapers", id), payload);
-      adminStatus.textContent = "Збережено! Оновлюю каталог...";
-      await loadFromFirebase();
+      try {
+        await setDoc(doc(db, "wallpapers", id), payload);
+        adminStatus.textContent = "Збережено! Оновлюю каталог...";
+        await loadFromFirebase();
+      } catch (err) {
+        adminStatus.textContent = err.message;
+      }
     });
 
     document.getElementById("closeModal").addEventListener("click", () => previewModal.close());
