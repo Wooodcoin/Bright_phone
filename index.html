@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="BrightPhone — неонові шпалери на телефон, живі паки з Telegram Stars та добірки розділів у сучасному футуристичному стилі." />
+  <meta name="description" content="BrightPhone — безкоштовні шпалери на телефон та живі паки з оплатою через Telegram Stars." />
   <title>BrightPhone — Futura Wallpapers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #04060d;
-      --card: rgba(12, 18, 34, 0.78);
-      --text: #f5f8ff;
-      --muted: #98a8cc;
-      --cyan: #2de2e6;
-      --magenta: #ff4f8b;
-      --violet: #7b61ff;
-      --border: rgba(116, 166, 255, 0.2);
+      --bg: #04050c;
+      --card: rgba(11, 16, 33, 0.84);
+      --text: #f7faff;
+      --muted: #a6b7de;
+      --cyan: #00f5ff;
+      --magenta: #ff2e93;
+      --violet: #7b5cff;
+      --lime: #39ff9c;
+      --border: rgba(0, 245, 255, 0.28);
     }
     * { box-sizing: border-box; }
     body {
@@ -25,13 +26,29 @@
       min-height: 100vh;
       font-family: "Inter", system-ui, -apple-system, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 12% 6%, rgba(45, 226, 230, 0.22), transparent 40%),
-        radial-gradient(circle at 88% 14%, rgba(255, 79, 139, 0.2), transparent 42%),
-        radial-gradient(circle at 50% 96%, rgba(123, 97, 255, 0.24), transparent 52%),
-        var(--bg);
+      background: var(--bg);
       position: relative;
       overflow-x: hidden;
+    }
+
+    /* Живий неоновий фон */
+    .neon-bg {
+      position: fixed;
+      inset: -25%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        conic-gradient(from 140deg at 20% 25%, rgba(0, 245, 255, 0.24), rgba(123, 92, 255, 0.22), rgba(255, 46, 147, 0.24), rgba(0, 245, 255, 0.24)),
+        radial-gradient(circle at 78% 18%, rgba(255, 46, 147, 0.34), transparent 42%),
+        radial-gradient(circle at 18% 82%, rgba(0, 245, 255, 0.32), transparent 45%),
+        radial-gradient(circle at 60% 72%, rgba(123, 92, 255, 0.3), transparent 48%);
+      filter: blur(56px) saturate(145%);
+      animation: auroraShift 16s ease-in-out infinite alternate;
+    }
+    @keyframes auroraShift {
+      0% { transform: translate3d(-2%, -2%, 0) scale(1) rotate(0deg); }
+      50% { transform: translate3d(3%, 1%, 0) scale(1.06) rotate(4deg); }
+      100% { transform: translate3d(-1%, 3%, 0) scale(1.03) rotate(-3deg); }
     }
     body::before {
       content: "";
@@ -40,29 +57,74 @@
       pointer-events: none;
       z-index: 0;
       background-image:
-        linear-gradient(to right, rgba(45, 226, 230, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(123, 97, 255, 0.06) 1px, transparent 1px);
-      background-size: 34px 34px;
-      mask-image: radial-gradient(circle at 50% 22%, #000 38%, transparent 90%);
+        linear-gradient(to right, rgba(0, 245, 255, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 46, 147, 0.09) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(ellipse at 50% 28%, #000 22%, rgba(0,0,0,0.45) 65%, transparent 95%);
     }
-    .wrap { position: relative; z-index: 1; max-width: 1020px; margin: 0 auto; padding: 16px 14px 36px; }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 3px,
+        rgba(0, 245, 255, 0.025) 4px
+      );
+    }
+
+    .wrap { position: relative; z-index: 1; max-width: 1020px; margin: 0 auto; padding: 16px 14px 42px; }
     header { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
     .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     h1 {
       margin: 0;
       font-family: "Orbitron", sans-serif;
-      font-size: clamp(20px, 4vw, 28px);
+      font-size: clamp(20px, 4vw, 29px);
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 55%, var(--magenta) 100%);
+      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 48%, var(--magenta) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 0 14px rgba(45, 226, 230, 0.28));
+      filter: drop-shadow(0 0 18px rgba(0, 245, 255, 0.45));
     }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    p.sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .top-actions { display: flex; align-items: center; gap: 7px; }
+    p.sub {
+      margin: 0;
+      color: #dbe6ff;
+      font-size: 13px;
+      line-height: 1.45;
+      text-shadow: 0 0 16px rgba(0, 245, 255, 0.16);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 2px;
+      background: rgba(8, 12, 26, 0.85);
+      border: 1px solid rgba(0, 245, 255, 0.42);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.18);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #04060d;
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.65);
+    }
 
     .filters {
       display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px;
@@ -71,8 +133,8 @@
     .filters::-webkit-scrollbar { display: none; }
     button.chip {
       flex: 0 0 auto;
-      border: 1px solid rgba(45, 226, 230, 0.24);
-      background: rgba(11, 17, 33, 0.82);
+      border: 1px solid rgba(0, 245, 255, 0.36);
+      background: rgba(9, 14, 30, 0.84);
       color: var(--text);
       padding: 8px 14px;
       border-radius: 999px;
@@ -85,27 +147,28 @@
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
     button.chip:hover {
-      border-color: rgba(45, 226, 230, 0.65);
-      box-shadow: 0 0 14px rgba(45, 226, 230, 0.22);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.38);
       transform: translateY(-1px);
     }
     button.chip.active {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
       border-color: transparent;
-      color: #050812;
-      font-weight: 700;
-      box-shadow: 0 0 20px rgba(45, 226, 230, 0.42);
+      color: #04060d;
+      font-weight: 800;
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.65);
     }
 
     .ad-slot {
-      border: 1px dashed rgba(45, 226, 230, 0.35);
-      background: linear-gradient(90deg, rgba(45, 226, 230, 0.05), rgba(123, 97, 255, 0.06));
+      border: 1px dashed rgba(0, 245, 255, 0.45);
+      background: linear-gradient(90deg, rgba(0, 245, 255, 0.09), rgba(255, 46, 147, 0.09));
       border-radius: 14px;
       padding: 11px;
       text-align: center;
       color: var(--muted);
       font-size: 12px;
       margin: 12px 0;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.08) inset;
     }
 
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -114,27 +177,28 @@
     .card {
       position: relative;
       background: var(--card);
-      border: 1px solid rgba(45, 226, 230, 0.25);
+      border: 1.5px solid rgba(0, 245, 255, 0.52);
       border-radius: 18px;
       overflow: hidden;
       aspect-ratio: 9 / 15.6;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 245, 255, 0.24);
       transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(45, 226, 230, 0.65);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62), 0 0 24px rgba(45, 226, 230, 0.22);
+      transform: translateY(-4px);
+      border-color: var(--cyan);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), 0 0 32px rgba(0, 245, 255, 0.5);
     }
     .card.is-live {
-      border-color: rgba(255, 79, 139, 0.34);
+      border-color: rgba(255, 46, 147, 0.65);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 46, 147, 0.3);
     }
     .card.is-live:hover {
-      border-color: rgba(255, 79, 139, 0.78);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62), 0 0 26px rgba(255, 79, 139, 0.28);
+      border-color: var(--magenta);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), 0 0 36px rgba(255, 46, 147, 0.55);
     }
 
     .media { position: absolute; inset: 0; cursor: pointer; }
@@ -142,62 +206,84 @@
       width: 100%; height: 100%; object-fit: cover; display: block;
       transition: transform 0.35s ease;
     }
-    .card:hover .media img { transform: scale(1.04); }
+    .card:hover .media img { transform: scale(1.05); }
     .media::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(4, 6, 13, 0.96) 0%, rgba(4, 6, 13, 0.35) 46%, rgba(4, 6, 13, 0.04) 100%);
+      background: linear-gradient(to top, rgba(4, 6, 14, 0.96) 0%, rgba(4, 6, 14, 0.32) 48%, rgba(4, 6, 14, 0.04) 100%);
       pointer-events: none;
     }
     .badge {
       position: absolute; top: 9px; left: 9px; z-index: 2;
       padding: 4px 9px; border-radius: 9px;
       font-family: "Orbitron", sans-serif;
-      font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
-      background: rgba(5, 9, 20, 0.78);
-      border: 1px solid rgba(45, 226, 230, 0.55);
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em;
+      background: rgba(4, 12, 24, 0.86);
+      border: 1px solid var(--cyan);
       color: var(--cyan);
-      box-shadow: 0 0 14px rgba(45, 226, 230, 0.28);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.55);
     }
     .badge.live {
       background: linear-gradient(135deg, var(--magenta), var(--violet));
       border: 0;
       color: #fff;
-      box-shadow: 0 0 16px rgba(255, 79, 139, 0.45);
+      box-shadow: 0 0 18px rgba(255, 46, 147, 0.75);
     }
 
     .overlay { position: relative; z-index: 2; padding: 11px; display: flex; flex-direction: column; gap: 6px; }
-    .title { font-size: 14px; font-weight: 700; line-height: 1.22; letter-spacing: 0.01em; }
+    .title { font-size: 14px; font-weight: 700; line-height: 1.22; }
     .meta { font-size: 11px; color: var(--muted); }
-    .actions { display: flex; gap: 6px; margin-top: 2px; }
+    .actions { display: flex; gap: 7px; margin-top: 3px; }
     .btn {
-      flex: 1; text-align: center; text-decoration: none; padding: 8px 9px;
-      border-radius: 11px; font-size: 12px; font-weight: 700; border: 0; cursor: pointer;
+      flex: 1; text-align: center; text-decoration: none; padding: 8px 8px;
+      border-radius: 11px; font-size: 11.5px; font-weight: 800; border: 0; cursor: pointer;
+      letter-spacing: 0.02em;
       transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
     }
-    .btn:active { transform: scale(0.97); }
+    .btn:active { transform: scale(0.96); }
+
+    /* Яскраві неонові кнопки Огляд і Скачати */
+    .btn-neon-view {
+      background: rgba(0, 245, 255, 0.14);
+      border: 1.5px solid var(--cyan);
+      color: #96ffff;
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.45), inset 0 0 10px rgba(0, 245, 255, 0.22);
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.8);
+    }
+    .btn-neon-view:hover {
+      background: rgba(0, 245, 255, 0.26);
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.8), inset 0 0 12px rgba(0, 245, 255, 0.35);
+    }
+    .btn-neon-dl {
+      background: linear-gradient(135deg, #00f5ff 0%, #39ff9c 100%);
+      color: #031018;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.72), 0 0 28px rgba(57, 255, 156, 0.32);
+    }
+    .btn-neon-dl:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 26px rgba(0, 245, 255, 0.95), 0 0 36px rgba(57, 255, 156, 0.5);
+    }
     .btn-primary {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #050812;
-      box-shadow: 0 0 16px rgba(45, 226, 230, 0.26);
+      color: #04060d;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.55);
     }
     .card.is-live .btn-primary {
       background: linear-gradient(135deg, var(--magenta), var(--violet));
       color: #fff;
-      box-shadow: 0 0 16px rgba(255, 79, 139, 0.34);
+      box-shadow: 0 0 20px rgba(255, 46, 147, 0.75);
     }
     .btn-ghost {
-      background: rgba(12, 19, 38, 0.72);
-      border: 1px solid rgba(148, 178, 255, 0.26);
+      background: rgba(12, 19, 38, 0.78);
+      border: 1px solid rgba(0, 245, 255, 0.35);
       color: var(--text);
-      backdrop-filter: blur(8px);
     }
     .btn-danger {
       flex: 0 0 auto;
-      background: rgba(255, 79, 139, 0.16);
-      border: 1px solid rgba(255, 79, 139, 0.58);
-      color: #ff9ec0;
+      background: rgba(255, 46, 147, 0.18);
+      border: 1px solid rgba(255, 46, 147, 0.68);
+      color: #ffa6d1;
       padding: 6px 10px;
     }
 
@@ -206,29 +292,29 @@
       text-align: center;
       padding: 36px 18px;
       border-radius: 16px;
-      border: 1px dashed rgba(45, 226, 230, 0.3);
-      background: rgba(10, 15, 30, 0.65);
+      border: 1px dashed rgba(0, 245, 255, 0.4);
+      background: rgba(9, 14, 29, 0.75);
       color: var(--muted);
       font-size: 13px;
     }
 
     dialog {
-      width: min(92vw, 430px); border: 1px solid rgba(45, 226, 230, 0.35); border-radius: 18px;
-      background: #0b1122; color: var(--text); padding: 14px;
-      box-shadow: 0 0 40px rgba(45, 226, 230, 0.16);
+      width: min(92vw, 430px); border: 1.5px solid rgba(0, 245, 255, 0.55); border-radius: 18px;
+      background: #0a1021; color: var(--text); padding: 14px;
+      box-shadow: 0 0 46px rgba(0, 245, 255, 0.28);
     }
-    dialog::backdrop { background: rgba(2, 4, 10, 0.84); backdrop-filter: blur(4px); }
+    dialog::backdrop { background: rgba(2, 4, 10, 0.85); backdrop-filter: blur(5px); }
     .modal-media { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #000; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
 
     .admin-form { display: flex; flex-direction: column; gap: 8px; }
     .admin-form input, .admin-form select {
       width: 100%; padding: 9px 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: #070b16; color: var(--text); font-size: 13px;
+      border: 1px solid rgba(0, 245, 255, 0.28); background: #060a14; color: var(--text); font-size: 13px;
     }
     .admin-section-title {
       font-size: 12px; font-weight: 700; color: var(--cyan);
-      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0, 245, 255, 0.2);
     }
     .admin-inline { display: flex; gap: 6px; }
     .admin-inline input { flex: 1; }
@@ -239,7 +325,7 @@
     .admin-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 8px 10px; border-radius: 10px;
-      background: rgba(7, 11, 22, 0.85); border: 1px solid var(--border);
+      background: rgba(6, 10, 20, 0.88); border: 1px solid rgba(0, 245, 255, 0.22);
     }
     .admin-row-info { min-width: 0; }
     .admin-row-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -248,71 +334,76 @@
   </style>
 </head>
 <body>
+  <div class="neon-bg" aria-hidden="true"></div>
   <div class="wrap">
     <header>
       <div class="brand-row">
         <h1>BrightPhone</h1>
         <div class="top-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn active" type="button" data-lang="uk">UK</button>
+            <button class="lang-btn" type="button" data-lang="en">EN</button>
+          </div>
           <button class="chip" id="openAdmin">Admin</button>
         </div>
       </div>
-      <p class="sub">Футуристичні шпалери на телефон, добірки з адмін-панелі та живі паки з Telegram Stars</p>
+      <p class="sub" id="heroSub"></p>
       <div class="filters" id="filters"></div>
     </header>
 
-    <div class="ad-slot" id="monetag-top">Слот під Monetag (верх)</div>
+    <div class="ad-slot" id="monetag-top"></div>
     <main class="grid" id="grid"></main>
-    <div class="ad-slot" id="monetag-bottom">Слот під Monetag (низ)</div>
+    <div class="ad-slot" id="monetag-bottom"></div>
   </div>
 
   <dialog id="previewModal">
     <div class="modal-top">
       <strong id="modalTitle"></strong>
-      <button class="chip" id="closeModal">Закрити</button>
+      <button class="chip" id="closeModal"></button>
     </div>
     <div id="modalMediaWrap"></div>
     <p class="meta" id="modalInfo" style="margin:10px 0;"></p>
-    <a class="btn btn-primary" id="modalAction" target="_blank" rel="noopener"></a>
+    <a class="btn btn-neon-dl" id="modalAction" target="_blank" rel="noopener"></a>
   </dialog>
 
   <dialog id="adminModal">
     <div class="modal-top">
-      <strong>Адмін-панель (Firebase)</strong>
-      <button class="chip" id="closeAdmin">Закрити</button>
+      <strong id="adminTitle"></strong>
+      <button class="chip" id="closeAdmin"></button>
     </div>
 
     <div id="authBox" class="admin-form">
-      <input type="email" id="adminEmail" placeholder="Твій email у Firebase Auth" autocomplete="username" />
-      <input type="password" id="adminPassword" placeholder="Пароль" autocomplete="current-password" />
-      <button class="btn btn-primary" id="loginBtn">Увійти</button>
+      <input type="email" id="adminEmail" autocomplete="username" />
+      <input type="password" id="adminPassword" autocomplete="current-password" />
+      <button class="btn btn-primary" id="loginBtn"></button>
     </div>
 
     <div id="addBox" class="admin-form" style="display:none;">
-      <div class="admin-section-title" style="border-top:0;margin-top:0;padding-top:0;">Розділи (categories)</div>
+      <div class="admin-section-title" style="border-top:0;margin-top:0;padding-top:0;" id="catsSectionTitle"></div>
       <div class="admin-inline">
-        <input type="text" id="catSlug" placeholder="slug (напр. ny2027)" />
-        <input type="text" id="catLabel" placeholder="Назва (напр. 2027)" />
-        <input type="number" id="catOrder" placeholder="#" value="1" style="max-width:66px;" />
+        <input type="text" id="catSlug" />
+        <input type="text" id="catLabel" />
+        <input type="number" id="catOrder" value="1" style="max-width:66px;" />
       </div>
-      <button class="btn btn-ghost" id="saveCatBtn" type="button">Додати / Оновити розділ</button>
+      <button class="btn btn-ghost" id="saveCatBtn" type="button"></button>
       <div class="admin-list" id="catList"></div>
 
-      <div class="admin-section-title">Шпалери / Паки (wallpapers)</div>
-      <input type="text" id="itemId" placeholder="ID (напр. ny_2027_01)" />
-      <input type="text" id="itemTitle" placeholder="Описова назва шпалер/паку" />
+      <div class="admin-section-title" id="itemsSectionTitle"></div>
+      <input type="text" id="itemId" />
+      <input type="text" id="itemTitle" />
       <select id="itemType">
-        <option value="free">free (Безкоштовно)</option>
-        <option value="live">live (Живий пак)</option>
+        <option value="free"></option>
+        <option value="live"></option>
       </select>
       <select id="itemStyle"></select>
-      <input type="text" id="itemRes" placeholder="Роздільна здатність / опис (1290×2796)" />
-      <input type="number" id="itemStars" placeholder="Ціна в Stars (для live)" value="150" />
-      <input type="url" id="itemPreview" placeholder="URL картинки прев'ю (https://...)" />
-      <input type="url" id="itemDownload" placeholder="URL завантаження (для free)" />
-      <button class="btn btn-primary" id="saveItemBtn" type="button">Додати / Оновити в каталозі</button>
-      <button class="btn btn-ghost" id="logoutBtn" type="button">Вийти</button>
+      <input type="text" id="itemRes" />
+      <input type="number" id="itemStars" value="150" />
+      <input type="url" id="itemPreview" />
+      <input type="url" id="itemDownload" />
+      <button class="btn btn-primary" id="saveItemBtn" type="button"></button>
+      <button class="btn btn-ghost" id="logoutBtn" type="button"></button>
 
-      <div class="meta" style="margin-top:4px;">Картки в каталозі:</div>
+      <div class="meta" style="margin-top:4px;" id="adminListLabel"></div>
       <div class="admin-list" id="adminList"></div>
     </div>
     <div class="admin-status" id="adminStatus"></div>
@@ -335,10 +426,119 @@
       measurementId: "G-KL3HE8M0L4"
     };
 
-    // Без зашитих Neon/AMOLED: розділи створюються виключно з адмінки
+    const I18N = {
+      uk: {
+        htmlLang: "uk",
+        sub: "Безкоштовні шпалери на телефон, та придбання живих обоїв в нашому телеграм боті за зірки.",
+        adTop: "Слот під Monetag (верх)",
+        adBottom: "Слот під Monetag (низ)",
+        all: "Усі",
+        free: "Безкоштовні",
+        live: "Живі паки",
+        badgeFree: "FREE",
+        badgeLive: "LIVE PACK",
+        view: "Огляд",
+        download: "Скачати",
+        close: "Закрити",
+        empty: "У цьому розділі поки немає шпалер. Відкрий <strong>Admin</strong>, щоб створити розділ або додати картки.",
+        altPrefix: "Шпалери на телефон:",
+        freeLabel: "Безкоштовно",
+        buyTg: (stars) => `Купити за ${stars} Stars у Telegram`,
+        noBot: "Telegram-бот ще не підключений",
+        dlAction: "Завантажити шпалери",
+        adminTitle: "Адмін-панель (Firebase)",
+        emailPh: "Твій email у Firebase Auth",
+        passPh: "Пароль",
+        login: "Увійти",
+        logout: "Вийти",
+        catsTitle: "Розділи (categories)",
+        catSlugPh: "slug (напр. ny2027)",
+        catLabelPh: "Назва (напр. 2027)",
+        saveCat: "Додати / Оновити розділ",
+        noCats: "Розділів ще немає. Додай перший вище.",
+        del: "Видалити",
+        itemsTitle: "Шпалери / Паки (wallpapers)",
+        itemIdPh: "ID (напр. ny_2027_01)",
+        itemTitlePh: "Описова назва шпалер/паку",
+        typeFree: "free (Безкоштовно)",
+        typeLive: "live (Живий пак)",
+        noStyle: "Без розділу",
+        resPh: "Роздільна здатність / опис (1290×2796)",
+        starsPh: "Ціна в Stars (для live)",
+        previewPh: "URL картинки прев'ю (https://...)",
+        dlPh: "URL завантаження (для free)",
+        saveItem: "Додати / Оновити в каталозі",
+        cardsLabel: "Картки в каталозі:",
+        noCards: "У Firestore ще немає карток.",
+        signedIn: (email) => `Увійшов як: ${email}`,
+        catNeed: "Вкажи slug (латиницею) та назву розділу.",
+        catSaved: (label) => `Розділ "${label}" збережено.`,
+        catConfirm: (id) => `Видалити розділ "${id}"?`,
+        catDeleted: (id) => `Розділ видалено: ${id}`,
+        itemNeed: "Заповни ID, назву та URL прев'ю.",
+        itemSaved: "Збережено! Оновлюю каталог...",
+        itemConfirm: (name) => `Видалити "${name}" з каталогу?`,
+        itemDeleted: (id) => `Видалено: ${id}`
+      },
+      en: {
+        htmlLang: "en",
+        sub: "Free phone wallpapers, and buy live wallpapers in our Telegram bot with Stars.",
+        adTop: "Monetag slot (top)",
+        adBottom: "Monetag slot (bottom)",
+        all: "All",
+        free: "Free",
+        live: "Live Packs",
+        badgeFree: "FREE",
+        badgeLive: "LIVE PACK",
+        view: "Preview",
+        download: "Download",
+        close: "Close",
+        empty: "No wallpapers here yet. Open <strong>Admin</strong> to create a category or add items.",
+        altPrefix: "Phone wallpaper:",
+        freeLabel: "Free",
+        buyTg: (stars) => `Buy for ${stars} Stars in Telegram`,
+        noBot: "Telegram bot is not connected yet",
+        dlAction: "Download wallpaper",
+        adminTitle: "Admin Panel (Firebase)",
+        emailPh: "Your Firebase Auth email",
+        passPh: "Password",
+        login: "Sign in",
+        logout: "Sign out",
+        catsTitle: "Categories",
+        catSlugPh: "slug (e.g. ny2027)",
+        catLabelPh: "Label (e.g. 2027)",
+        saveCat: "Add / Update category",
+        noCats: "No categories yet. Add the first one above.",
+        del: "Delete",
+        itemsTitle: "Wallpapers / Packs",
+        itemIdPh: "ID (e.g. ny_2027_01)",
+        itemTitlePh: "Descriptive title",
+        typeFree: "free (Free)",
+        typeLive: "live (Live pack)",
+        noStyle: "No category",
+        resPh: "Resolution / note (1290×2796)",
+        starsPh: "Price in Stars (for live)",
+        previewPh: "Preview image URL (https://...)",
+        dlPh: "Download URL (for free)",
+        saveItem: "Add / Update catalog item",
+        cardsLabel: "Catalog items:",
+        noCards: "No documents in Firestore yet.",
+        signedIn: (email) => `Signed in as: ${email}`,
+        catNeed: "Enter a Latin slug and category label.",
+        catSaved: (label) => `Category "${label}" saved.`,
+        catConfirm: (id) => `Delete category "${id}"?`,
+        catDeleted: (id) => `Deleted category: ${id}`,
+        itemNeed: "Fill in ID, title, and preview URL.",
+        itemSaved: "Saved! Refreshing catalog...",
+        itemConfirm: (name) => `Delete "${name}" from catalog?`,
+        itemDeleted: (id) => `Deleted: ${id}`
+      }
+    };
+
     const defaultCategories = [];
     const defaultItems = [];
 
+    let lang = localStorage.getItem("bp_lang") === "en" ? "en" : "uk";
     let categories = [...defaultCategories];
     let hasFirestoreCategories = false;
     let items = [...defaultItems];
@@ -358,15 +558,55 @@
     const adminModal = document.getElementById("adminModal");
     const adminStatus = document.getElementById("adminStatus");
 
+    const t = () => I18N[lang];
     const hasBot = () => Boolean(BOT_USERNAME && BOT_USERNAME !== "your_bot_username");
     const tgLink = (id) => `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
     const normalizeSlug = (val) => val.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
 
+    function applyStaticI18n() {
+      const tr = t();
+      document.documentElement.lang = tr.htmlLang;
+      document.getElementById("heroSub").textContent = tr.sub;
+      document.getElementById("monetag-top").textContent = tr.adTop;
+      document.getElementById("monetag-bottom").textContent = tr.adBottom;
+      document.getElementById("closeModal").textContent = tr.close;
+      document.getElementById("closeAdmin").textContent = tr.close;
+      document.getElementById("adminTitle").textContent = tr.adminTitle;
+      document.getElementById("adminEmail").placeholder = tr.emailPh;
+      document.getElementById("adminPassword").placeholder = tr.passPh;
+      document.getElementById("loginBtn").textContent = tr.login;
+      document.getElementById("logoutBtn").textContent = tr.logout;
+      document.getElementById("catsSectionTitle").textContent = tr.catsTitle;
+      document.getElementById("catSlug").placeholder = tr.catSlugPh;
+      document.getElementById("catLabel").placeholder = tr.catLabelPh;
+      document.getElementById("saveCatBtn").textContent = tr.saveCat;
+      document.getElementById("itemsSectionTitle").textContent = tr.itemsTitle;
+      document.getElementById("itemId").placeholder = tr.itemIdPh;
+      document.getElementById("itemTitle").placeholder = tr.itemTitlePh;
+      document.getElementById("itemType").options[0].textContent = tr.typeFree;
+      document.getElementById("itemType").options[1].textContent = tr.typeLive;
+      document.getElementById("itemRes").placeholder = tr.resPh;
+      document.getElementById("itemStars").placeholder = tr.starsPh;
+      document.getElementById("itemPreview").placeholder = tr.previewPh;
+      document.getElementById("itemDownload").placeholder = tr.dlPh;
+      document.getElementById("saveItemBtn").textContent = tr.saveItem;
+      document.getElementById("adminListLabel").textContent = tr.cardsLabel;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      if (auth.currentUser) {
+        adminStatus.textContent = tr.signedIn(auth.currentUser.email);
+      }
+    }
+
     function renderFilters() {
+      const tr = t();
       const baseChips = [
-        { filter: "all", label: "Усі" },
-        { filter: "free", label: "Безкоштовні" },
-        { filter: "live", label: "Живі паки" }
+        { filter: "all", label: tr.all },
+        { filter: "free", label: tr.free },
+        { filter: "live", label: tr.live }
       ];
       const baseHtml = baseChips.map((c) =>
         `<button class="chip ${state.filter === c.filter ? "active" : ""}" data-filter="${c.filter}">${c.label}</button>`
@@ -381,9 +621,10 @@
     }
 
     function renderStyleSelect() {
+      const tr = t();
       const current = itemStyleSelect.value;
       const opts = [
-        `<option value="">Без розділу</option>`,
+        `<option value="">${tr.noStyle}</option>`,
         ...categories.map((c) => {
           const slug = c.slug || c.id;
           return `<option value="${slug}">${c.label || slug} (${slug})</option>`;
@@ -396,12 +637,13 @@
     }
 
     function renderCategoryList() {
+      const tr = t();
       if (!auth.currentUser) {
         catList.innerHTML = "";
         return;
       }
       if (!hasFirestoreCategories || categories.length === 0) {
-        catList.innerHTML = `<div class="meta">Розділів ще немає. Додай перший вище.</div>`;
+        catList.innerHTML = `<div class="meta">${tr.noCats}</div>`;
         return;
       }
       catList.innerHTML = categories.map((c) => {
@@ -412,19 +654,20 @@
               <div class="admin-row-title">${c.label || slug}</div>
               <div class="admin-row-id">${slug} · order: ${c.order ?? 0}</div>
             </div>
-            <button class="btn btn-danger" type="button" data-del-cat="${c.id}">Видалити</button>
+            <button class="btn btn-danger" type="button" data-del-cat="${c.id}">${tr.del}</button>
           </div>
         `;
       }).join("");
     }
 
     function renderAdminList() {
+      const tr = t();
       if (!auth.currentUser) {
         adminList.innerHTML = "";
         return;
       }
       if (!hasFirestoreDocs || items.length === 0) {
-        adminList.innerHTML = `<div class="meta">У Firestore ще немає карток.</div>`;
+        adminList.innerHTML = `<div class="meta">${tr.noCards}</div>`;
         return;
       }
       adminList.innerHTML = items.map((item) => `
@@ -433,12 +676,14 @@
             <div class="admin-row-title">${item.title}</div>
             <div class="admin-row-id">${item.id} · ${item.type}${item.style ? ` · ${item.style}` : ""}${item.type !== "live" ? ` · ⬇ ${item.downloads || 0}` : ""}</div>
           </div>
-          <button class="btn btn-danger" type="button" data-delete="${item.id}">Видалити</button>
+          <button class="btn btn-danger" type="button" data-delete="${item.id}">${tr.del}</button>
         </div>
       `).join("");
     }
 
     function render() {
+      const tr = t();
+      applyStaticI18n();
       renderFilters();
       renderStyleSelect();
 
@@ -449,7 +694,7 @@
       });
 
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state">У цьому розділі поки немає шпалер. Відкрий <strong>Admin</strong>, щоб створити розділ або додати картки.</div>`;
+        grid.innerHTML = `<div class="empty-state">${tr.empty}</div>`;
       } else {
         grid.innerHTML = list.map((item) => {
           const isLive = item.type === "live";
@@ -458,19 +703,19 @@
             ? (hasBot()
               ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars || 150}</a>`
               : `<button class="btn btn-primary" type="button" data-open="${item.id}">★ ${item.priceStars || 150}</button>`)
-            : `<a class="btn btn-ghost" href="${item.downloadUrl || "#"}" data-download="${item.id}" download>Скачати</a>`;
+            : `<a class="btn btn-neon-dl" href="${item.downloadUrl || "#"}" data-download="${item.id}" download>${tr.download}</a>`;
 
           return `
             <article class="card ${isLive ? "is-live" : ""}">
               <div class="media" data-open="${item.id}">
-                <span class="badge ${isLive ? "live" : ""}">${isLive ? "LIVE PACK" : "FREE"}</span>
-                <img src="${item.preview}" alt="Шпалери на телефон: ${item.title}" loading="lazy" />
+                <span class="badge ${isLive ? "live" : ""}">${isLive ? tr.badgeLive : tr.badgeFree}</span>
+                <img src="${item.preview}" alt="${tr.altPrefix} ${item.title}" loading="lazy" />
               </div>
               <div class="overlay">
                 <div class="title">${item.title}</div>
                 <div class="meta">${item.res || ""}${!isLive ? ` · ⬇ ${downloadsCount}` : ""}</div>
                 <div class="actions">
-                  <button class="btn btn-ghost" data-open="${item.id}">Огляд</button>
+                  <button class="btn btn-neon-view" data-open="${item.id}">${tr.view}</button>
                   ${action}
                 </div>
               </div>
@@ -483,6 +728,14 @@
       renderAdminList();
     }
 
+    document.querySelector(".lang-switch").addEventListener("click", (e) => {
+      const btn = e.target.closest(".lang-btn");
+      if (!btn || btn.dataset.lang === lang) return;
+      lang = btn.dataset.lang;
+      localStorage.setItem("bp_lang", lang);
+      render();
+    });
+
     async function trackDownload(id) {
       const item = items.find((x) => x.id === id);
       if (!item || item.type === "live") return;
@@ -492,7 +745,7 @@
 
       const modalInfo = document.getElementById("modalInfo");
       if (previewModal.open && document.getElementById("modalTitle").textContent === item.title) {
-        modalInfo.textContent = `${item.res || ""} · Безкоштовно · ⬇ ${item.downloads}`;
+        modalInfo.textContent = `${item.res || ""} · ${t().freeLabel} · ⬇ ${item.downloads}`;
       }
 
       if (!hasFirestoreDocs) return;
@@ -541,7 +794,7 @@
       onAuthStateChanged(auth, (user) => {
         document.getElementById("authBox").style.display = user ? "none" : "flex";
         document.getElementById("addBox").style.display = user ? "flex" : "none";
-        adminStatus.textContent = user ? `Увійшов як: ${user.email}` : "";
+        adminStatus.textContent = user ? t().signedIn(user.email) : "";
         renderCategoryList();
         renderAdminList();
       });
@@ -566,26 +819,27 @@
       const item = items.find((x) => x.id === target.dataset.open);
       if (!item) return;
 
+      const tr = t();
       document.getElementById("modalTitle").textContent = item.title;
       document.getElementById("modalInfo").textContent = item.type === "live"
         ? `${item.res || ""} · ${item.priceStars || 150} Stars`
-        : `${item.res || ""} · Безкоштовно · ⬇ ${item.downloads || 0}`;
+        : `${item.res || ""} · ${tr.freeLabel} · ⬇ ${item.downloads || 0}`;
       document.getElementById("modalMediaWrap").innerHTML = `<img class="modal-media" src="${item.preview}" alt="${item.title}" />`;
 
       const action = document.getElementById("modalAction");
       if (item.type === "live") {
         action.removeAttribute("download");
         if (hasBot()) {
-          action.textContent = `Купити за ${item.priceStars || 150} Stars у Telegram`;
+          action.textContent = tr.buyTg(item.priceStars || 150);
           action.href = tgLink(item.id);
           action.onclick = null;
         } else {
-          action.textContent = "Telegram-бот ще не підключений";
+          action.textContent = tr.noBot;
           action.href = "#";
           action.onclick = (ev) => { ev.preventDefault(); };
         }
       } else {
-        action.textContent = "Завантажити шпалери";
+        action.textContent = tr.dlAction;
         action.href = item.downloadUrl || "#";
         action.setAttribute("download", "");
         action.onclick = () => trackDownload(item.id);
@@ -613,16 +867,17 @@
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
     document.getElementById("saveCatBtn").addEventListener("click", async () => {
+      const tr = t();
       const slug = normalizeSlug(document.getElementById("catSlug").value);
       const label = document.getElementById("catLabel").value.trim();
       const order = Number(document.getElementById("catOrder").value) || 0;
       if (!slug || !label) {
-        adminStatus.textContent = "Вкажи slug (латиницею) та назву розділу.";
+        adminStatus.textContent = tr.catNeed;
         return;
       }
       try {
         await setDoc(doc(db, "categories", slug), { slug, label, order });
-        adminStatus.textContent = `Розділ "${label}" збережено.`;
+        adminStatus.textContent = tr.catSaved(label);
         await loadFromFirebase();
       } catch (err) {
         adminStatus.textContent = err.message;
@@ -630,14 +885,15 @@
     });
 
     catList.addEventListener("click", async (e) => {
+      const tr = t();
       const btn = e.target.closest("[data-del-cat]");
       if (!btn) return;
       const id = btn.dataset.delCat;
-      if (!confirm(`Видалити розділ "${id}"?`)) return;
+      if (!confirm(tr.catConfirm(id))) return;
       btn.disabled = true;
       try {
         await deleteDoc(doc(db, "categories", id));
-        adminStatus.textContent = `Розділ видалено: ${id}`;
+        adminStatus.textContent = tr.catDeleted(id);
         await loadFromFirebase();
       } catch (err) {
         btn.disabled = false;
@@ -646,6 +902,7 @@
     });
 
     document.getElementById("saveItemBtn").addEventListener("click", async () => {
+      const tr = t();
       const id = document.getElementById("itemId").value.trim();
       const existing = items.find((x) => x.id === id);
       const payload = {
@@ -659,12 +916,12 @@
         downloads: existing?.downloads || 0
       };
       if (!id || !payload.title || !payload.preview) {
-        adminStatus.textContent = "Заповни ID, назву та URL прев'ю.";
+        adminStatus.textContent = tr.itemNeed;
         return;
       }
       try {
         await setDoc(doc(db, "wallpapers", id), payload);
-        adminStatus.textContent = "Збережено! Оновлюю каталог...";
+        adminStatus.textContent = tr.itemSaved;
         await loadFromFirebase();
       } catch (err) {
         adminStatus.textContent = err.message;
@@ -672,15 +929,16 @@
     });
 
     adminList.addEventListener("click", async (e) => {
+      const tr = t();
       const btn = e.target.closest("[data-delete]");
       if (!btn) return;
       const id = btn.dataset.delete;
       const item = items.find((x) => x.id === id);
-      if (!confirm(`Видалити "${item?.title || id}" з каталогу?`)) return;
+      if (!confirm(tr.itemConfirm(item?.title || id))) return;
       btn.disabled = true;
       try {
         await deleteDoc(doc(db, "wallpapers", id));
-        adminStatus.textContent = `Видалено: ${id}`;
+        adminStatus.textContent = tr.itemDeleted(id);
         await loadFromFirebase();
       } catch (err) {
         btn.disabled = false;
