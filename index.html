@@ -146,12 +146,22 @@
       width: 100%; padding: 9px 10px; border-radius: 10px;
       border: 1px solid var(--border); background: #070b16; color: var(--text); font-size: 13px;
     }
-    .admin-list {
+    .admin-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
       margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .admin-inline { display: flex; gap: 6px; }
+    .admin-inline input { flex: 1; }
+    .admin-list {
+      margin-top: 4px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 210px;
+      max-height: 170px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -182,13 +192,7 @@
         </div>
       </div>
       <p class="sub">Футуристичні шпалери та живі паки з оплатою через Telegram Stars</p>
-      <div class="filters" id="filters">
-        <button class="chip active" data-filter="all">Усі</button>
-        <button class="chip" data-filter="free">Безкоштовні</button>
-        <button class="chip" data-filter="live">Живі паки</button>
-        <button class="chip" data-style="neon">Neon</button>
-        <button class="chip" data-style="amoled">AMOLED</button>
-      </div>
+      <div class="filters" id="filters"></div>
     </header>
 
     <div class="ad-slot" id="monetag-top">Слот під Monetag (верх)</div>
@@ -219,22 +223,29 @@
     </div>
 
     <div id="addBox" class="admin-form" style="display:none;">
+      <div class="admin-section-title" style="border-top:0;margin-top:0;padding-top:0;">Розділи (categories)</div>
+      <div class="admin-inline">
+        <input type="text" id="catSlug" placeholder="slug (напр. ny2027)" />
+        <input type="text" id="catLabel" placeholder="Назва (напр. 2027)" />
+        <input type="number" id="catOrder" placeholder="#" value="10" style="max-width:66px;" />
+      </div>
+      <button class="btn btn-ghost" id="saveCatBtn" type="button">Додати / Оновити розділ</button>
+      <div class="admin-list" id="catList"></div>
+
+      <div class="admin-section-title">Шпалери / Паки (wallpapers)</div>
       <input type="text" id="itemId" placeholder="ID (напр. pack_cyber_02)" />
       <input type="text" id="itemTitle" placeholder="Назва шпалер/паку" />
       <select id="itemType">
         <option value="free">free (Безкоштовно)</option>
         <option value="live">live (Живий пак)</option>
       </select>
-      <select id="itemStyle">
-        <option value="neon">neon</option>
-        <option value="amoled">amoled</option>
-      </select>
+      <select id="itemStyle"></select>
       <input type="text" id="itemRes" placeholder="Роздільна здатність / опис (1290×2796)" />
       <input type="number" id="itemStars" placeholder="Ціна в Stars (для live)" value="150" />
       <input type="url" id="itemPreview" placeholder="URL картинки прев'ю (https://...)" />
       <input type="url" id="itemDownload" placeholder="URL завантаження (для free)" />
-      <button class="btn btn-primary" id="saveItemBtn">Додати / Оновити в каталозі</button>
-      <button class="btn btn-ghost" id="logoutBtn">Вийти</button>
+      <button class="btn btn-primary" id="saveItemBtn" type="button">Додати / Оновити в каталозі</button>
+      <button class="btn btn-ghost" id="logoutBtn" type="button">Вийти</button>
 
       <div class="meta" style="margin-top:4px;">Картки в каталозі:</div>
       <div class="admin-list" id="adminList"></div>
@@ -270,12 +281,19 @@
         </svg>`
       );
 
+    const defaultCategories = [
+      { id: "neon", slug: "neon", label: "Neon", order: 1 },
+      { id: "amoled", slug: "amoled", label: "AMOLED", order: 2 }
+    ];
+
     const defaultItems = [
       { id: "amoled_01", title: "Pure OLED Grid", type: "free", style: "amoled", res: "1290×2796", downloads: 0, preview: svgPreview("AMOLED FREE", "#05070e", "#14284b"), downloadUrl: "#free-amoled-01" },
       { id: "pack_neon_01", title: "Cyber Neon Live Pack", type: "live", style: "neon", res: "6 шт. · MP4 Loop", priceStars: 150, preview: svgPreview("NEON LIVE", "#250938", "#ff4f8b") },
       { id: "pack_amoled_02", title: "Pulse Rings Live Pack", type: "live", style: "amoled", res: "5 шт. · MP4 Loop", priceStars: 120, preview: svgPreview("PULSE LIVE", "#09142b", "#2de2e6") }
     ];
 
+    let categories = [...defaultCategories];
+    let hasFirestoreCategories = false;
     let items = [...defaultItems];
     let hasFirestoreDocs = false;
 
@@ -284,7 +302,10 @@
     const db = getFirestore(app);
 
     const state = { filter: "all", style: null };
+    const filtersEl = document.getElementById("filters");
     const grid = document.getElementById("grid");
+    const catList = document.getElementById("catList");
+    const itemStyleSelect = document.getElementById("itemStyle");
     const adminList = document.getElementById("adminList");
     const previewModal = document.getElementById("previewModal");
     const adminModal = document.getElementById("adminModal");
@@ -292,6 +313,60 @@
 
     const hasBot = () => Boolean(BOT_USERNAME && BOT_USERNAME !== "your_bot_username");
     const tgLink = (id) => `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
+    const normalizeSlug = (val) => val.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+
+    function renderFilters() {
+      const baseChips = [
+        { filter: "all", label: "Усі" },
+        { filter: "free", label: "Безкоштовні" },
+        { filter: "live", label: "Живі паки" }
+      ];
+      const baseHtml = baseChips.map((c) =>
+        `<button class="chip ${state.filter === c.filter ? "active" : ""}" data-filter="${c.filter}">${c.label}</button>`
+      ).join("");
+
+      const styleHtml = categories.map((c) => {
+        const slug = c.slug || c.id;
+        return `<button class="chip ${state.style === slug ? "active" : ""}" data-style="${slug}">${c.label || slug}</button>`;
+      }).join("");
+
+      filtersEl.innerHTML = baseHtml + styleHtml;
+    }
+
+    function renderStyleSelect() {
+      const current = itemStyleSelect.value;
+      const opts = categories.map((c) => {
+        const slug = c.slug || c.id;
+        return `<option value="${slug}">${c.label || slug} (${slug})</option>`;
+      });
+      itemStyleSelect.innerHTML = opts.join("");
+      if (current && categories.some((c) => (c.slug || c.id) === current)) {
+        itemStyleSelect.value = current;
+      }
+    }
+
+    function renderCategoryList() {
+      if (!auth.currentUser) {
+        catList.innerHTML = "";
+        return;
+      }
+      if (!hasFirestoreCategories) {
+        catList.innerHTML = `<div class="meta">Використовуються стандартні розділи (додай свій, щоб створити в Firestore).</div>`;
+        return;
+      }
+      catList.innerHTML = categories.map((c) => {
+        const slug = c.slug || c.id;
+        return `
+          <div class="admin-row">
+            <div class="admin-row-info">
+              <div class="admin-row-title">${c.label || slug}</div>
+              <div class="admin-row-id">${slug} · order: ${c.order ?? 0}</div>
+            </div>
+            <button class="btn btn-danger" type="button" data-del-cat="${c.id}">Видалити</button>
+          </div>
+        `;
+      }).join("");
+    }
 
     function renderAdminList() {
       if (!auth.currentUser) {
@@ -314,6 +389,9 @@
     }
 
     function render() {
+      renderFilters();
+      renderStyleSelect();
+
       const list = items.filter((item) => {
         const matchType = state.filter === "all" || item.type === state.filter;
         const matchStyle = !state.style || item.style === state.style;
@@ -347,6 +425,7 @@
         `;
       }).join("");
 
+      renderCategoryList();
       renderAdminList();
     }
 
@@ -374,6 +453,21 @@
 
     async function loadFromFirebase() {
       try {
+        const catSnap = await getDocs(collection(db, "categories"));
+        if (!catSnap.empty) {
+          hasFirestoreCategories = true;
+          categories = catSnap.docs
+            .map((d) => ({ id: d.id, slug: d.data().slug || d.id, ...d.data() }))
+            .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+        } else {
+          hasFirestoreCategories = false;
+          categories = [...defaultCategories];
+        }
+      } catch (err) {
+        console.warn("Categories read fallback:", err.message);
+      }
+
+      try {
         const snap = await getDocs(collection(db, "wallpapers"));
         if (!snap.empty) {
           hasFirestoreDocs = true;
@@ -382,29 +476,33 @@
           hasFirestoreDocs = false;
           items = [...defaultItems];
         }
-        render();
       } catch (err) {
         console.warn("Firestore read fallback:", err.message);
       }
+
+      if (state.style && !categories.some((c) => (c.slug || c.id) === state.style)) {
+        state.style = null;
+      }
+
+      render();
 
       onAuthStateChanged(auth, (user) => {
         document.getElementById("authBox").style.display = user ? "none" : "flex";
         document.getElementById("addBox").style.display = user ? "flex" : "none";
         adminStatus.textContent = user ? `Увійшов як: ${user.email}` : "";
+        renderCategoryList();
         renderAdminList();
       });
     }
 
-    document.getElementById("filters").addEventListener("click", (e) => {
+    filtersEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button.chip");
       if (!btn) return;
       if (btn.dataset.filter) {
         state.filter = btn.dataset.filter;
-        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === btn));
       }
       if (btn.dataset.style) {
         state.style = state.style === btn.dataset.style ? null : btn.dataset.style;
-        btn.classList.toggle("active", state.style === btn.dataset.style);
       }
       render();
     });
@@ -465,13 +563,47 @@
 
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
+    document.getElementById("saveCatBtn").addEventListener("click", async () => {
+      const slug = normalizeSlug(document.getElementById("catSlug").value);
+      const label = document.getElementById("catLabel").value.trim();
+      const order = Number(document.getElementById("catOrder").value) || 0;
+      if (!slug || !label) {
+        adminStatus.textContent = "Вкажи slug (латиницею) та назву розділу.";
+        return;
+      }
+      try {
+        await setDoc(doc(db, "categories", slug), { slug, label, order });
+        adminStatus.textContent = `Розділ "${label}" збережено.`;
+        await loadFromFirebase();
+      } catch (err) {
+        adminStatus.textContent = err.message;
+      }
+    });
+
+    catList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del-cat]");
+      if (!btn) return;
+      const id = btn.dataset.delCat;
+      if (!confirm(`Видалити розділ "${id}"?`)) return;
+
+      btn.disabled = true;
+      try {
+        await deleteDoc(doc(db, "categories", id));
+        adminStatus.textContent = `Розділ видалено: ${id}`;
+        await loadFromFirebase();
+      } catch (err) {
+        btn.disabled = false;
+        adminStatus.textContent = err.message;
+      }
+    });
+
     document.getElementById("saveItemBtn").addEventListener("click", async () => {
       const id = document.getElementById("itemId").value.trim();
       const existing = items.find((x) => x.id === id);
       const payload = {
         title: document.getElementById("itemTitle").value.trim(),
         type: document.getElementById("itemType").value,
-        style: document.getElementById("itemStyle").value,
+        style: itemStyleSelect.value,
         res: document.getElementById("itemRes").value.trim(),
         priceStars: Number(document.getElementById("itemStars").value) || 150,
         preview: document.getElementById("itemPreview").value.trim(),
