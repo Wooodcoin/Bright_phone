@@ -1110,4 +1110,62 @@
         await loadFromFirebase();
       } catch (err) {
         btn.disabled = false;
-        adminStatus
+        adminStatus.textContent = err.message;
+      }
+    });
+
+    document.getElementById("saveItemBtn").addEventListener("click", async () => {
+      const tr = t();
+      const id = document.getElementById("itemId").value.trim();
+      const existing = items.find((x) => x.id === id);
+      const payload = {
+        title: document.getElementById("itemTitle").value.trim(),
+        type: document.getElementById("itemType").value,
+        style: itemStyleSelect.value,
+        res: document.getElementById("itemRes").value.trim(),
+        priceStars: Number(document.getElementById("itemStars").value) || 150,
+        preview: document.getElementById("itemPreview").value.trim(),
+        downloadUrl: document.getElementById("itemDownload").value.trim(),
+        downloads: existing?.downloads || 0
+      };
+      if (!id || !payload.title || !payload.preview) {
+        adminStatus.textContent = tr.itemNeed;
+        return;
+      }
+      try {
+        await setDoc(doc(db, "wallpapers", id), payload);
+        adminStatus.textContent = tr.itemSaved;
+        await loadFromFirebase();
+      } catch (err) {
+        adminStatus.textContent = err.message;
+      }
+    });
+
+    adminList.addEventListener("click", async (e) => {
+      const tr = t();
+      const btn = e.target.closest("[data-delete]");
+      if (!btn) return;
+      const id = btn.dataset.delete;
+      const item = items.find((x) => x.id === id);
+      if (!confirm(tr.itemConfirm(item?.title || id))) return;
+      btn.disabled = true;
+      try {
+        await deleteDoc(doc(db, "wallpapers", id));
+        adminStatus.textContent = tr.itemDeleted(id);
+        await loadFromFirebase();
+      } catch (err) {
+        btn.disabled = false;
+        adminStatus.textContent = err.message;
+      }
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => previewModal.close());
+    document.getElementById("closeQuickCat").addEventListener("click", () => quickCatModal.close());
+    document.getElementById("closeQuickItem").addEventListener("click", () => quickItemModal.close());
+    document.getElementById("closeAdmin").addEventListener("click", () => adminModal.close());
+
+    render();
+    loadFromFirebase();
+  </script>
+</body>
+</html>
