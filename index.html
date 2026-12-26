@@ -245,7 +245,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const BOT_USERNAME = "";
 
@@ -271,7 +271,7 @@
       );
 
     const defaultItems = [
-      { id: "amoled_01", title: "Pure OLED Grid", type: "free", style: "amoled", res: "1290×2796", preview: svgPreview("AMOLED FREE", "#05070e", "#14284b"), downloadUrl: "#free-amoled-01" },
+      { id: "amoled_01", title: "Pure OLED Grid", type: "free", style: "amoled", res: "1290×2796", downloads: 0, preview: svgPreview("AMOLED FREE", "#05070e", "#14284b"), downloadUrl: "#free-amoled-01" },
       { id: "pack_neon_01", title: "Cyber Neon Live Pack", type: "live", style: "neon", res: "6 шт. · MP4 Loop", priceStars: 150, preview: svgPreview("NEON LIVE", "#250938", "#ff4f8b") },
       { id: "pack_amoled_02", title: "Pulse Rings Live Pack", type: "live", style: "amoled", res: "5 шт. · MP4 Loop", priceStars: 120, preview: svgPreview("PULSE LIVE", "#09142b", "#2de2e6") }
     ];
@@ -306,7 +306,7 @@
         <div class="admin-row">
           <div class="admin-row-info">
             <div class="admin-row-title">${item.title}</div>
-            <div class="admin-row-id">${item.id} · ${item.type} · ${item.style || ""}</div>
+            <div class="admin-row-id">${item.id} · ${item.type} · ${item.style || ""}${item.type !== "live" ? ` · ⬇ ${item.downloads || 0}` : ""}</div>
           </div>
           <button class="btn btn-danger" type="button" data-delete="${item.id}">Видалити</button>
         </div>
@@ -322,11 +322,12 @@
 
       grid.innerHTML = list.map((item) => {
         const isLive = item.type === "live";
+        const downloadsCount = item.downloads || 0;
         const action = isLive
           ? (hasBot()
             ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars || 150}</a>`
             : `<button class="btn btn-primary" type="button" data-open="${item.id}">★ ${item.priceStars || 150}</button>`)
-          : `<a class="btn btn-ghost" href="${item.downloadUrl || "#"}" download>Скачати</a>`;
+          : `<a class="btn btn-ghost" href="${item.downloadUrl || "#"}" data-download="${item.id}" download>Скачати</a>`;
 
         return `
           <article class="card">
@@ -336,7 +337,7 @@
             </div>
             <div class="overlay">
               <div class="title">${item.title}</div>
-              <div class="meta">${item.res || ""}</div>
+              <div class="meta">${item.res || ""}${!isLive ? ` · ⬇ ${downloadsCount}` : ""}</div>
               <div class="actions">
                 <button class="btn btn-ghost" data-open="${item.id}">Огляд</button>
                 ${action}
@@ -347,6 +348,28 @@
       }).join("");
 
       renderAdminList();
+    }
+
+    async function trackDownload(id) {
+      const item = items.find((x) => x.id === id);
+      if (!item || item.type === "live") return;
+
+      item.downloads = (item.downloads || 0) + 1;
+      render();
+
+      const modalInfo = document.getElementById("modalInfo");
+      if (previewModal.open && document.getElementById("modalTitle").textContent === item.title) {
+        modalInfo.textContent = `${item.res || ""} · Безкоштовно · ⬇ ${item.downloads}`;
+      }
+
+      if (!hasFirestoreDocs) return;
+      try {
+        await updateDoc(doc(db, "wallpapers", id), {
+          downloads: increment(1)
+        });
+      } catch (err) {
+        console.warn("Помилка лічильника:", err.message);
+      }
     }
 
     async function loadFromFirebase() {
@@ -387,6 +410,12 @@
     });
 
     grid.addEventListener("click", (e) => {
+      const dlBtn = e.target.closest("[data-download]");
+      if (dlBtn) {
+        trackDownload(dlBtn.dataset.download);
+        return;
+      }
+
       const target = e.target.closest("[data-open]");
       if (!target) return;
       const item = items.find((x) => x.id === target.dataset.open);
@@ -394,7 +423,7 @@
       document.getElementById("modalTitle").textContent = item.title;
       document.getElementById("modalInfo").textContent = item.type === "live"
         ? `${item.res || ""} · ${item.priceStars || 150} Stars`
-        : `${item.res || ""} · Безкоштовно`;
+        : `${item.res || ""} · Безкоштовно · ⬇ ${item.downloads || 0}`;
       document.getElementById("modalMediaWrap").innerHTML = `<img class="modal-media" src="${item.preview}" alt="${item.title}" />`;
       const action = document.getElementById("modalAction");
       if (item.type === "live") {
@@ -409,10 +438,10 @@
           action.onclick = (ev) => { ev.preventDefault(); };
         }
       } else {
-        action.onclick = null;
         action.textContent = "Завантажити шпалери";
         action.href = item.downloadUrl || "#";
         action.setAttribute("download", "");
+        action.onclick = () => trackDownload(item.id);
       }
       previewModal.showModal();
     });
@@ -438,6 +467,7 @@
 
     document.getElementById("saveItemBtn").addEventListener("click", async () => {
       const id = document.getElementById("itemId").value.trim();
+      const existing = items.find((x) => x.id === id);
       const payload = {
         title: document.getElementById("itemTitle").value.trim(),
         type: document.getElementById("itemType").value,
@@ -445,7 +475,8 @@
         res: document.getElementById("itemRes").value.trim(),
         priceStars: Number(document.getElementById("itemStars").value) || 150,
         preview: document.getElementById("itemPreview").value.trim(),
-        downloadUrl: document.getElementById("itemDownload").value.trim()
+        downloadUrl: document.getElementById("itemDownload").value.trim(),
+        downloads: existing?.downloads || 0
       };
       if (!id || !payload.title || !payload.preview) {
         adminStatus.textContent = "Заповни ID, назву та URL прев'ю.";
