@@ -120,7 +120,7 @@
     }
 
     .filters {
-      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px;
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; align-items: center;
       padding-bottom: 4px; scrollbar-width: none;
     }
     .filters::-webkit-scrollbar { display: none; }
@@ -150,6 +150,17 @@
       color: #04060d;
       font-weight: 800;
       box-shadow: 0 0 22px rgba(0, 245, 255, 0.65);
+    }
+    button.chip-plus {
+      background: linear-gradient(135deg, rgba(57, 255, 156, 0.2), rgba(0, 245, 255, 0.22));
+      border: 1.5px solid var(--lime);
+      color: #b7ffd9;
+      font-weight: 800;
+      padding: 7px 12px;
+      box-shadow: 0 0 14px rgba(57, 255, 156, 0.32);
+    }
+    button.chip-plus:hover {
+      box-shadow: 0 0 22px rgba(57, 255, 156, 0.6);
     }
 
     .ad-slot {
@@ -194,6 +205,39 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), 0 0 36px rgba(255, 46, 147, 0.55);
     }
 
+    /* Картка-плюсик для швидкого додавання шпалери */
+    .card-add {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px;
+      cursor: pointer;
+      border-style: dashed;
+      border-color: rgba(57, 255, 156, 0.75);
+      background: radial-gradient(circle at 50% 45%, rgba(57, 255, 156, 0.16), rgba(9, 14, 30, 0.88));
+      box-shadow: 0 0 24px rgba(57, 255, 156, 0.22);
+    }
+    .card-add:hover {
+      border-color: var(--lime);
+      box-shadow: 0 0 34px rgba(57, 255, 156, 0.45);
+    }
+    .plus-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: "Orbitron", sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #04120b;
+      background: linear-gradient(135deg, var(--lime), var(--cyan));
+      box-shadow: 0 0 24px rgba(57, 255, 156, 0.65);
+      margin-bottom: 10px;
+    }
+    .add-label { font-size: 13px; font-weight: 700; color: #d8ffeb; }
+    .add-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
     .media { position: absolute; inset: 0; cursor: pointer; }
     .media img, .media video {
       width: 100%; height: 100%; object-fit: cover; display: block;
@@ -236,7 +280,6 @@
     }
     .btn:active { transform: scale(0.96); }
 
-    /* Яскраві неонові кнопки Огляд і Скачати */
     .btn-neon-view {
       background: rgba(0, 245, 255, 0.14);
       border: 1.5px solid var(--cyan);
@@ -244,18 +287,10 @@
       box-shadow: 0 0 14px rgba(0, 245, 255, 0.45), inset 0 0 10px rgba(0, 245, 255, 0.22);
       text-shadow: 0 0 10px rgba(0, 245, 255, 0.8);
     }
-    .btn-neon-view:hover {
-      background: rgba(0, 245, 255, 0.26);
-      box-shadow: 0 0 22px rgba(0, 245, 255, 0.8), inset 0 0 12px rgba(0, 245, 255, 0.35);
-    }
     .btn-neon-dl {
       background: linear-gradient(135deg, #00f5ff 0%, #39ff9c 100%);
       color: #031018;
       box-shadow: 0 0 18px rgba(0, 245, 255, 0.72), 0 0 28px rgba(57, 255, 156, 0.32);
-    }
-    .btn-neon-dl:hover {
-      filter: brightness(1.12);
-      box-shadow: 0 0 26px rgba(0, 245, 255, 0.95), 0 0 36px rgba(57, 255, 156, 0.5);
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
@@ -359,6 +394,43 @@
     <a class="btn btn-neon-dl" id="modalAction" target="_blank" rel="noopener"></a>
   </dialog>
 
+  <!-- Швидкий плюсик: створити категорію -->
+  <dialog id="quickCatModal">
+    <div class="modal-top">
+      <strong id="quickCatTitle"></strong>
+      <button class="chip" id="closeQuickCat"></button>
+    </div>
+    <div class="admin-form">
+      <input type="text" id="quickCatLabel" />
+      <input type="text" id="quickCatSlug" />
+      <button class="btn btn-neon-dl" id="quickCatSave" type="button"></button>
+      <div class="admin-status" id="quickCatStatus"></div>
+    </div>
+  </dialog>
+
+  <!-- Швидкий плюсик: додати шпалеру в поточну категорію -->
+  <dialog id="quickItemModal">
+    <div class="modal-top">
+      <strong id="quickItemTitle"></strong>
+      <button class="chip" id="closeQuickItem"></button>
+    </div>
+    <div class="admin-form">
+      <div class="meta" id="quickItemCatInfo"></div>
+      <input type="text" id="quickFileName" />
+      <input type="text" id="quickTitle" />
+      <select id="quickType">
+        <option value="free"></option>
+        <option value="live"></option>
+      </select>
+      <input type="text" id="quickRes" value="1290×2796" />
+      <input type="number" id="quickStars" value="150" />
+      <input type="url" id="quickPreview" />
+      <input type="url" id="quickDownload" />
+      <button class="btn btn-neon-dl" id="quickItemSave" type="button"></button>
+      <div class="admin-status" id="quickItemStatus"></div>
+    </div>
+  </dialog>
+
   <dialog id="adminModal">
     <div class="modal-top">
       <strong id="adminTitle"></strong>
@@ -408,6 +480,7 @@
     import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const BOT_USERNAME = "";
+    const GH_RAW_BASE = "https://raw.githubusercontent.com/Wooodcoin/Bright_phone/main/wallpapers/";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCyRnNe4gJ-I0lAo39sqQ8t0BfHXynrw_o",
@@ -439,6 +512,20 @@
         buyTg: (stars) => `Купити за ${stars} Stars у Telegram`,
         noBot: "Telegram-бот ще не підключений",
         dlAction: "Завантажити шпалери",
+        addCatPlus: "+ Розділ",
+        addWallpaperCard: "Додати шпалеру",
+        addWallpaperSub: "Швидке додавання в розділ",
+        quickCatTitle: "Новий розділ",
+        quickCatLabelPh: "Назва (напр. Anime 2027)",
+        quickCatSlugPh: "slug авто (напр. anime_2027)",
+        quickCatSave: "Створити розділ",
+        quickItemTitle: "Нова шпалера",
+        quickFileNamePh: "Файл у GitHub (напр. 20276.png)",
+        quickTitlePh: "Назва (якщо пусто — з імені файлу)",
+        quickPreviewPh: "URL прев'ю (або заповниться з імені файлу)",
+        quickDownloadPh: "URL завантаження (або заповниться з імені файлу)",
+        quickItemSave: "Зберегти шпалеру",
+        quickCatInfo: (slug) => `Розділ: ${slug || "без розділу"}`,
         adminTitle: "Адмін-панель (Firebase)",
         emailPh: "Твій email у Firebase Auth",
         passPh: "Пароль",
@@ -469,6 +556,7 @@
         catConfirm: (id) => `Видалити розділ "${id}"?`,
         catDeleted: (id) => `Розділ видалено: ${id}`,
         itemNeed: "Заповни ID, назву та URL прев'ю.",
+        quickNeed: "Вкажи назву файлу в GitHub або URL прев'ю.",
         itemSaved: "Збережено! Оновлюю каталог...",
         itemConfirm: (name) => `Видалити "${name}" з каталогу?`,
         itemDeleted: (id) => `Видалено: ${id}`
@@ -492,6 +580,20 @@
         buyTg: (stars) => `Buy for ${stars} Stars in Telegram`,
         noBot: "Telegram bot is not connected yet",
         dlAction: "Download wallpaper",
+        addCatPlus: "+ Category",
+        addWallpaperCard: "Add wallpaper",
+        addWallpaperSub: "Quick add into category",
+        quickCatTitle: "New Category",
+        quickCatLabelPh: "Label (e.g. Anime 2027)",
+        quickCatSlugPh: "slug auto (e.g. anime_2027)",
+        quickCatSave: "Create category",
+        quickItemTitle: "New Wallpaper",
+        quickFileNamePh: "GitHub file (e.g. 20276.png)",
+        quickTitlePh: "Title (optional — from filename)",
+        quickPreviewPh: "Preview URL (or auto from filename)",
+        quickDownloadPh: "Download URL (or auto from filename)",
+        quickItemSave: "Save wallpaper",
+        quickCatInfo: (slug) => `Category: ${slug || "uncategorized"}`,
         adminTitle: "Admin Panel (Firebase)",
         emailPh: "Your Firebase Auth email",
         passPh: "Password",
@@ -522,6 +624,7 @@
         catConfirm: (id) => `Delete category "${id}"?`,
         catDeleted: (id) => `Deleted category: ${id}`,
         itemNeed: "Fill in ID, title, and preview URL.",
+        quickNeed: "Enter a GitHub filename or preview URL.",
         itemSaved: "Saved! Refreshing catalog...",
         itemConfirm: (name) => `Delete "${name}" from catalog?`,
         itemDeleted: (id) => `Deleted: ${id}`
@@ -546,12 +649,14 @@
     const grid = document.getElementById("grid");
     const catList = document.getElementById("catList");
     const itemStyleSelect = document.getElementById("itemStyle");
-    const adminList = document.getElementById("adminList");
     const previewModal = document.getElementById("previewModal");
+    const quickCatModal = document.getElementById("quickCatModal");
+    const quickItemModal = document.getElementById("quickItemModal");
     const adminModal = document.getElementById("adminModal");
     const adminStatus = document.getElementById("adminStatus");
 
     const t = () => I18N[lang];
+    const isAdmin = () => Boolean(auth.currentUser);
     const hasBot = () => Boolean(BOT_USERNAME && BOT_USERNAME !== "your_bot_username");
     const tgLink = (id) => `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
     const normalizeSlug = (val) => val.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
@@ -563,7 +668,24 @@
       document.getElementById("monetag-top").textContent = tr.adTop;
       document.getElementById("monetag-bottom").textContent = tr.adBottom;
       document.getElementById("closeModal").textContent = tr.close;
+      document.getElementById("closeQuickCat").textContent = tr.close;
+      document.getElementById("closeQuickItem").textContent = tr.close;
       document.getElementById("closeAdmin").textContent = tr.close;
+
+      document.getElementById("quickCatTitle").textContent = tr.quickCatTitle;
+      document.getElementById("quickCatLabel").placeholder = tr.quickCatLabelPh;
+      document.getElementById("quickCatSlug").placeholder = tr.quickCatSlugPh;
+      document.getElementById("quickCatSave").textContent = tr.quickCatSave;
+
+      document.getElementById("quickItemTitle").textContent = tr.quickItemTitle;
+      document.getElementById("quickFileName").placeholder = tr.quickFileNamePh;
+      document.getElementById("quickTitle").placeholder = tr.quickTitlePh;
+      document.getElementById("quickType").options[0].textContent = tr.typeFree;
+      document.getElementById("quickType").options[1].textContent = tr.typeLive;
+      document.getElementById("quickPreview").placeholder = tr.quickPreviewPh;
+      document.getElementById("quickDownload").placeholder = tr.quickDownloadPh;
+      document.getElementById("quickItemSave").textContent = tr.quickItemSave;
+
       document.getElementById("adminTitle").textContent = tr.adminTitle;
       document.getElementById("adminEmail").placeholder = tr.emailPh;
       document.getElementById("adminPassword").placeholder = tr.passPh;
@@ -610,7 +732,11 @@
         return `<button class="chip ${state.style === slug ? "active" : ""}" data-style="${slug}">${c.label || slug}</button>`;
       }).join("");
 
-      filtersEl.innerHTML = baseHtml + styleHtml;
+      const plusCatHtml = isAdmin()
+        ? `<button class="chip chip-plus" type="button" id="openQuickCat">${tr.addCatPlus}</button>`
+        : "";
+
+      filtersEl.innerHTML = baseHtml + styleHtml + plusCatHtml;
     }
 
     function renderStyleSelect() {
@@ -686,10 +812,20 @@
         return matchType && matchStyle;
       });
 
-      if (!list.length) {
+      const addCardHtml = isAdmin()
+        ? `
+          <article class="card card-add" id="openQuickItem" role="button" tabindex="0">
+            <div class="plus-circle">+</div>
+            <div class="add-label">${tr.addWallpaperCard}</div>
+            <div class="add-sub">${state.style ? `${tr.quickCatInfo(state.style)}` : tr.addWallpaperSub}</div>
+          </article>
+        `
+        : "";
+
+      if (!list.length && !isAdmin()) {
         grid.innerHTML = `<div class="empty-state">${tr.empty}</div>`;
       } else {
-        grid.innerHTML = list.map((item) => {
+        const cardsHtml = list.map((item) => {
           const isLive = item.type === "live";
           const downloadsCount = item.downloads || 0;
           const action = isLive
@@ -715,6 +851,7 @@
             </article>
           `;
         }).join("");
+        grid.innerHTML = addCardHtml + cardsHtml;
       }
 
       renderCategoryList();
@@ -788,12 +925,18 @@
         document.getElementById("authBox").style.display = user ? "none" : "flex";
         document.getElementById("addBox").style.display = user ? "flex" : "none";
         adminStatus.textContent = user ? t().signedIn(user.email) : "";
-        renderCategoryList();
-        renderAdminList();
+        render();
       });
     }
 
     filtersEl.addEventListener("click", (e) => {
+      if (e.target.closest("#openQuickCat")) {
+        document.getElementById("quickCatLabel").value = "";
+        document.getElementById("quickCatSlug").value = "";
+        document.getElementById("quickCatStatus").textContent = "";
+        quickCatModal.showModal();
+        return;
+      }
       const btn = e.target.closest("button.chip");
       if (!btn) return;
       if (btn.dataset.filter) state.filter = btn.dataset.filter;
@@ -802,6 +945,17 @@
     });
 
     grid.addEventListener("click", (e) => {
+      if (e.target.closest("#openQuickItem")) {
+        document.getElementById("quickItemCatInfo").textContent = t().quickCatInfo(state.style);
+        document.getElementById("quickFileName").value = "";
+        document.getElementById("quickTitle").value = "";
+        document.getElementById("quickPreview").value = "";
+        document.getElementById("quickDownload").value = "";
+        document.getElementById("quickItemStatus").textContent = "";
+        quickItemModal.showModal();
+        return;
+      }
+
       const dlBtn = e.target.closest("[data-download]");
       if (dlBtn) {
         trackDownload(dlBtn.dataset.download);
@@ -838,6 +992,72 @@
         action.onclick = () => trackDownload(item.id);
       }
       previewModal.showModal();
+    });
+
+    // Авто-slug у швидкому плюсику категорії
+    document.getElementById("quickCatLabel").addEventListener("input", (e) => {
+      const slugInput = document.getElementById("quickCatSlug");
+      if (!slugInput.dataset.manual) {
+        slugInput.value = normalizeSlug(e.target.value);
+      }
+    });
+    document.getElementById("quickCatSlug").addEventListener("input", (e) => {
+      e.target.dataset.manual = e.target.value.trim() ? "1" : "";
+    });
+
+    document.getElementById("quickCatSave").addEventListener("click", async () => {
+      const tr = t();
+      const label = document.getElementById("quickCatLabel").value.trim();
+      const slug = normalizeSlug(document.getElementById("quickCatSlug").value || label);
+      const status = document.getElementById("quickCatStatus");
+      if (!slug || !label) {
+        status.textContent = tr.catNeed;
+        return;
+      }
+      try {
+        await setDoc(doc(db, "categories", slug), { slug, label, order: categories.length + 1 });
+        state.style = slug;
+        await loadFromFirebase();
+        quickCatModal.close();
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    });
+
+    document.getElementById("quickItemSave").addEventListener("click", async () => {
+      const tr = t();
+      const rawFile = document.getElementById("quickFileName").value.trim();
+      const cleanFile = rawFile.replace(/^\/+/, "");
+      const ghUrl = cleanFile ? `${GH_RAW_BASE}${encodeURIComponent(cleanFile)}` : "";
+      const preview = document.getElementById("quickPreview").value.trim() || ghUrl;
+      const type = document.getElementById("quickType").value;
+      const downloadUrl = document.getElementById("quickDownload").value.trim() || (type === "free" ? ghUrl : "");
+      const baseName = cleanFile.replace(/\.[a-z0-9]+$/i, "") || `wp_${Date.now()}`;
+      const title = document.getElementById("quickTitle").value.trim() || baseName;
+      const id = normalizeSlug(`${state.style || "wp"}_${baseName}_${Math.floor(Math.random() * 90 + 10)}`);
+      const status = document.getElementById("quickItemStatus");
+
+      if (!preview) {
+        status.textContent = tr.quickNeed;
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "wallpapers", id), {
+          title,
+          type,
+          style: state.style || "",
+          res: document.getElementById("quickRes").value.trim() || "1290×2796",
+          priceStars: Number(document.getElementById("quickStars").value) || 150,
+          preview,
+          downloadUrl,
+          downloads: 0
+        });
+        await loadFromFirebase();
+        quickItemModal.close();
+      } catch (err) {
+        status.textContent = err.message;
+      }
     });
 
     document.getElementById("openAdmin").addEventListener("click", () => {
@@ -890,60 +1110,4 @@
         await loadFromFirebase();
       } catch (err) {
         btn.disabled = false;
-        adminStatus.textContent = err.message;
-      }
-    });
-
-    document.getElementById("saveItemBtn").addEventListener("click", async () => {
-      const tr = t();
-      const id = document.getElementById("itemId").value.trim();
-      const existing = items.find((x) => x.id === id);
-      const payload = {
-        title: document.getElementById("itemTitle").value.trim(),
-        type: document.getElementById("itemType").value,
-        style: itemStyleSelect.value,
-        res: document.getElementById("itemRes").value.trim(),
-        priceStars: Number(document.getElementById("itemStars").value) || 150,
-        preview: document.getElementById("itemPreview").value.trim(),
-        downloadUrl: document.getElementById("itemDownload").value.trim(),
-        downloads: existing?.downloads || 0
-      };
-      if (!id || !payload.title || !payload.preview) {
-        adminStatus.textContent = tr.itemNeed;
-        return;
-      }
-      try {
-        await setDoc(doc(db, "wallpapers", id), payload);
-        adminStatus.textContent = tr.itemSaved;
-        await loadFromFirebase();
-      } catch (err) {
-        adminStatus.textContent = err.message;
-      }
-    });
-
-    adminList.addEventListener("click", async (e) => {
-      const tr = t();
-      const btn = e.target.closest("[data-delete]");
-      if (!btn) return;
-      const id = btn.dataset.delete;
-      const item = items.find((x) => x.id === id);
-      if (!confirm(tr.itemConfirm(item?.title || id))) return;
-      btn.disabled = true;
-      try {
-        await deleteDoc(doc(db, "wallpapers", id));
-        adminStatus.textContent = tr.itemDeleted(id);
-        await loadFromFirebase();
-      } catch (err) {
-        btn.disabled = false;
-        adminStatus.textContent = err.message;
-      }
-    });
-
-    document.getElementById("closeModal").addEventListener("click", () => previewModal.close());
-    document.getElementById("closeAdmin").addEventListener("click", () => adminModal.close());
-
-    render();
-    loadFromFirebase();
-  </script>
-</body>
-</html>
+        adminStatus
