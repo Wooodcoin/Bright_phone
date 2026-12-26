@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <script src="https://quge5.com/88/tag.min.js" data-zone="327990" async data-cfasync="false"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="BrightPhone — безкоштовні шпалери на телефон та живі паки з оплатою через Telegram Stars." />
@@ -189,8 +188,10 @@
       font-size: 12px;
       margin: 12px 0;
       box-shadow: 0 0 20px rgba(0, 245, 255, 0.08) inset;
+      overflow: hidden;
     }
     .ad-slot.has-ad { display: block; }
+    .ad-slot iframe { max-width: 100%; border: 0; }
 
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 720px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
@@ -397,9 +398,11 @@
       <div class="filters" id="filters"></div>
     </header>
 
-    <div class="ad-slot" id="monetag-top"></div>
+    <!-- Контейнер під статичний банер (верх): встав сюди iframe/код банера і додай клас has-ad -->
+    <div class="ad-slot" id="ad-top"></div>
     <main class="grid" id="grid"></main>
-    <div class="ad-slot" id="monetag-bottom"></div>
+    <!-- Контейнер під статичний банер (низ): встав сюди iframe/код банера і додай клас has-ad -->
+    <div class="ad-slot" id="ad-bottom"></div>
   </div>
 
   <dialog id="previewModal">
@@ -686,10 +689,10 @@
     }
 
     function syncAdSlots() {
-      ["monetag-top", "monetag-bottom"].forEach((id) => {
+      ["ad-top", "ad-bottom"].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
-        const hasContent = Boolean(el.querySelector("iframe, script, ins, img") || el.textContent.trim().length > 0);
+        const hasContent = Boolean(el.querySelector("iframe, script, ins, img, a") || el.textContent.trim().length > 0);
         el.classList.toggle("has-ad", hasContent);
       });
     }
