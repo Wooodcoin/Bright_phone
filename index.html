@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+  <script src="https://quge5.com/88/tag.min.js" data-zone="327990" async data-cfasync="false"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="BrightPhone — безкоштовні шпалери на телефон та живі паки з оплатою через Telegram Stars." />
@@ -71,7 +72,7 @@
 
     .wrap { position: relative; z-index: 1; max-width: 1020px; margin: 0 auto; padding: 16px 14px 42px; }
     header { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     h1 {
       margin: 0;
       font-family: "Orbitron", sans-serif;
@@ -85,7 +86,21 @@
       color: transparent;
       filter: drop-shadow(0 0 18px rgba(0, 245, 255, 0.45));
     }
-    .top-actions { display: flex; align-items: center; gap: 7px; }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .visits-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #c8f9ff;
+      background: rgba(8, 14, 30, 0.85);
+      border: 1px solid rgba(0, 245, 255, 0.36);
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.16);
+      white-space: nowrap;
+    }
     p.sub {
       margin: 0;
       color: #dbe6ff;
@@ -164,6 +179,7 @@
     }
 
     .ad-slot {
+      display: none;
       border: 1px dashed rgba(0, 245, 255, 0.45);
       background: linear-gradient(90deg, rgba(0, 245, 255, 0.09), rgba(255, 46, 147, 0.09));
       border-radius: 14px;
@@ -174,6 +190,7 @@
       margin: 12px 0;
       box-shadow: 0 0 20px rgba(0, 245, 255, 0.08) inset;
     }
+    .ad-slot.has-ad { display: block; }
 
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 720px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
@@ -368,6 +385,7 @@
       <div class="brand-row">
         <h1>BrightPhone</h1>
         <div class="top-actions">
+          <div class="visits-badge" id="visitsBadge" title="Site visits">👁 <span id="visitsCount">—</span></div>
           <div class="lang-switch" role="group" aria-label="Language">
             <button class="lang-btn active" type="button" data-lang="uk">UK</button>
             <button class="lang-btn" type="button" data-lang="en">EN</button>
@@ -477,10 +495,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const BOT_USERNAME = "";
     const GH_RAW_BASE = "https://raw.githubusercontent.com/Wooodcoin/Bright_phone/main/wallpapers/";
+    const CLOUDINARY_PREVIEW_TRANSFORM = "w_600,f_auto,q_auto";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCyRnNe4gJ-I0lAo39sqQ8t0BfHXynrw_o",
@@ -496,8 +515,7 @@
       uk: {
         htmlLang: "uk",
         sub: "Безкоштовні шпалери на телефон, та придбання живих обоїв в нашому телеграм боті за зірки.",
-        adTop: "Слот під Monetag (верх)",
-        adBottom: "Слот під Monetag (низ)",
+        visitsTitle: "Переглядів сайту",
         all: "Усі",
         free: "Безкоштовні",
         live: "Живі паки",
@@ -522,8 +540,8 @@
         quickItemTitle: "Нова шпалера",
         quickFileNamePh: "Файл у GitHub (напр. 20276.png)",
         quickTitlePh: "Назва (якщо пусто — з імені файлу)",
-        quickPreviewPh: "URL прев'ю (або заповниться з імені файлу)",
-        quickDownloadPh: "URL завантаження (або заповниться з імені файлу)",
+        quickPreviewPh: "URL прев'ю (або авто з Cloudinary/GitHub)",
+        quickDownloadPh: "URL завантаження (Cloudinary або GitHub)",
         quickItemSave: "Зберегти шпалеру",
         quickCatInfo: (slug) => `Розділ: ${slug || "без розділу"}`,
         adminTitle: "Адмін-панель (Firebase)",
@@ -556,7 +574,7 @@
         catConfirm: (id) => `Видалити розділ "${id}"?`,
         catDeleted: (id) => `Розділ видалено: ${id}`,
         itemNeed: "Заповни ID, назву та URL прев'ю.",
-        quickNeed: "Вкажи назву файлу в GitHub або URL прев'ю.",
+        quickNeed: "Вкажи URL завантаження/прев'ю або назву файлу в GitHub.",
         itemSaved: "Збережено! Оновлюю каталог...",
         itemConfirm: (name) => `Видалити "${name}" з каталогу?`,
         itemDeleted: (id) => `Видалено: ${id}`
@@ -564,8 +582,7 @@
       en: {
         htmlLang: "en",
         sub: "Free phone wallpapers, and buy live wallpapers in our Telegram bot with Stars.",
-        adTop: "Monetag slot (top)",
-        adBottom: "Monetag slot (bottom)",
+        visitsTitle: "Site visits",
         all: "All",
         free: "Free",
         live: "Live Packs",
@@ -590,8 +607,8 @@
         quickItemTitle: "New Wallpaper",
         quickFileNamePh: "GitHub file (e.g. 20276.png)",
         quickTitlePh: "Title (optional — from filename)",
-        quickPreviewPh: "Preview URL (or auto from filename)",
-        quickDownloadPh: "Download URL (or auto from filename)",
+        quickPreviewPh: "Preview URL (or auto from Cloudinary/GitHub)",
+        quickDownloadPh: "Download URL (Cloudinary or GitHub)",
         quickItemSave: "Save wallpaper",
         quickCatInfo: (slug) => `Category: ${slug || "uncategorized"}`,
         adminTitle: "Admin Panel (Firebase)",
@@ -624,7 +641,7 @@
         catConfirm: (id) => `Delete category "${id}"?`,
         catDeleted: (id) => `Deleted category: ${id}`,
         itemNeed: "Fill in ID, title, and preview URL.",
-        quickNeed: "Enter a GitHub filename or preview URL.",
+        quickNeed: "Enter a download/preview URL or GitHub filename.",
         itemSaved: "Saved! Refreshing catalog...",
         itemConfirm: (name) => `Delete "${name}" from catalog?`,
         itemDeleted: (id) => `Deleted: ${id}`
@@ -639,6 +656,7 @@
     let hasFirestoreCategories = false;
     let items = [...defaultItems];
     let hasFirestoreDocs = false;
+    let siteVisits = null;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -661,12 +679,52 @@
     const tgLink = (id) => `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
     const normalizeSlug = (val) => val.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
 
+    function buildCloudinaryPreview(url) {
+      if (!url || !url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) return url;
+      if (url.includes(`/image/upload/${CLOUDINARY_PREVIEW_TRANSFORM}/`)) return url;
+      return url.replace("/image/upload/", `/image/upload/${CLOUDINARY_PREVIEW_TRANSFORM}/`);
+    }
+
+    function syncAdSlots() {
+      ["monetag-top", "monetag-bottom"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const hasContent = Boolean(el.querySelector("iframe, script, ins, img") || el.textContent.trim().length > 0);
+        el.classList.toggle("has-ad", hasContent);
+      });
+    }
+
+    function renderVisitsBadge() {
+      const badge = document.getElementById("visitsBadge");
+      const countEl = document.getElementById("visitsCount");
+      if (!badge || !countEl) return;
+      badge.title = t().visitsTitle;
+      countEl.textContent = typeof siteVisits === "number" ? siteVisits.toLocaleString() : "—";
+    }
+
+    async function trackSiteVisit() {
+      const statsRef = doc(db, "stats", "site");
+      const sessionKey = "bp_visit_counted_v1";
+      try {
+        if (!sessionStorage.getItem(sessionKey)) {
+          await setDoc(statsRef, { totalViews: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+          sessionStorage.setItem(sessionKey, "1");
+        }
+        const snap = await getDoc(statsRef);
+        if (snap.exists()) {
+          siteVisits = Number(snap.data().totalViews) || 0;
+          renderVisitsBadge();
+        }
+      } catch (err) {
+        console.warn("Site visits counter:", err.message);
+      }
+    }
+
     function applyStaticI18n() {
       const tr = t();
       document.documentElement.lang = tr.htmlLang;
       document.getElementById("heroSub").textContent = tr.sub;
-      document.getElementById("monetag-top").textContent = tr.adTop;
-      document.getElementById("monetag-bottom").textContent = tr.adBottom;
+      renderVisitsBadge();
       document.getElementById("closeModal").textContent = tr.close;
       document.getElementById("closeQuickCat").textContent = tr.close;
       document.getElementById("closeQuickItem").textContent = tr.close;
@@ -856,6 +914,7 @@
 
       renderCategoryList();
       renderAdminList();
+      syncAdSlots();
     }
 
     document.querySelector(".lang-switch").addEventListener("click", (e) => {
@@ -1029,9 +1088,11 @@
       const rawFile = document.getElementById("quickFileName").value.trim();
       const cleanFile = rawFile.replace(/^\/+/, "");
       const ghUrl = cleanFile ? `${GH_RAW_BASE}${encodeURIComponent(cleanFile)}` : "";
-      const preview = document.getElementById("quickPreview").value.trim() || ghUrl;
       const type = document.getElementById("quickType").value;
-      const downloadUrl = document.getElementById("quickDownload").value.trim() || (type === "free" ? ghUrl : "");
+      const rawDownload = document.getElementById("quickDownload").value.trim();
+      const downloadUrl = rawDownload || (type === "free" ? ghUrl : "");
+      const rawPreview = document.getElementById("quickPreview").value.trim();
+      const preview = rawPreview || buildCloudinaryPreview(downloadUrl) || ghUrl;
       const baseName = cleanFile.replace(/\.[a-z0-9]+$/i, "") || `wp_${Date.now()}`;
       const title = document.getElementById("quickTitle").value.trim() || baseName;
       const id = normalizeSlug(`${state.style || "wp"}_${baseName}_${Math.floor(Math.random() * 90 + 10)}`);
@@ -1165,7 +1226,9 @@
     document.getElementById("closeAdmin").addEventListener("click", () => adminModal.close());
 
     render();
+    trackSiteVisit();
     loadFromFirebase();
+    window.addEventListener("load", () => setTimeout(syncAdSlots, 1200));
   </script>
 </body>
 </html>
