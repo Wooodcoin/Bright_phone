@@ -159,17 +159,26 @@
       box-shadow: 0 0 12px rgba(0, 245, 255, 0.65);
     }
 
-    .filters {
-      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; align-items: center;
-      padding-bottom: 4px; scrollbar-width: none;
+    .filters-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .filters::-webkit-scrollbar { display: none; }
+    .filters-main,
+    .filters-secondary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .filters-secondary:empty { display: none; }
+
     button.chip {
       flex: 0 0 auto;
       border: 1px solid rgba(0, 245, 255, 0.36);
       background: rgba(9, 14, 30, 0.84);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-family: "Inter", sans-serif;
       font-size: 12px;
@@ -178,6 +187,20 @@
       white-space: nowrap;
       backdrop-filter: blur(10px);
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    button.chip.chip-primary {
+      padding: 8px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-color: rgba(0, 245, 255, 0.58);
+      background: rgba(11, 20, 42, 0.92);
+    }
+    button.chip.chip-sub {
+      padding: 6px 11px;
+      font-size: 11.5px;
+      color: #cfe0ff;
+      border-color: rgba(123, 92, 255, 0.42);
+      background: rgba(10, 14, 28, 0.78);
     }
     button.chip:hover {
       border-color: var(--cyan);
@@ -196,7 +219,7 @@
       border: 1.5px solid var(--lime);
       color: #b7ffd9;
       font-weight: 800;
-      padding: 7px 12px;
+      padding: 6px 12px;
       box-shadow: 0 0 14px rgba(57, 255, 156, 0.32);
     }
     button.chip-plus:hover {
@@ -441,7 +464,10 @@
         </div>
       </div>
       <p class="sub" id="heroSub"></p>
-      <div class="filters" id="filters"></div>
+      <div class="filters-wrap" id="filters">
+        <div class="filters-main" id="filtersMain"></div>
+        <div class="filters-secondary" id="filtersSecondary"></div>
+      </div>
     </header>
 
     <!-- Контейнер під статичний банер (верх): встав сюди iframe/код банера і додай клас has-ad -->
@@ -725,6 +751,8 @@
 
     const state = { filter: "all", style: null };
     const filtersEl = document.getElementById("filters");
+    const filtersMainEl = document.getElementById("filtersMain");
+    const filtersSecondaryEl = document.getElementById("filtersSecondary");
     const grid = document.getElementById("grid");
     const catList = document.getElementById("catList");
     const itemStyleSelect = document.getElementById("itemStyle");
@@ -845,20 +873,20 @@
         { filter: "free", label: tr.free },
         { filter: "live", label: tr.live }
       ];
-      const baseHtml = baseChips.map((c) =>
-        `<button class="chip ${state.filter === c.filter ? "active" : ""}" data-filter="${c.filter}">${c.label}</button>`
+      filtersMainEl.innerHTML = baseChips.map((c) =>
+        `<button class="chip chip-primary ${state.filter === c.filter ? "active" : ""}" data-filter="${c.filter}">${c.label}</button>`
       ).join("");
 
       const styleHtml = categories.map((c) => {
         const slug = c.slug || c.id;
-        return `<button class="chip ${state.style === slug ? "active" : ""}" data-style="${slug}">${c.label || slug}</button>`;
+        return `<button class="chip chip-sub ${state.style === slug ? "active" : ""}" data-style="${slug}">${c.label || slug}</button>`;
       }).join("");
 
       const plusCatHtml = isAdmin()
         ? `<button class="chip chip-plus" type="button" id="openQuickCat">${tr.addCatPlus}</button>`
         : "";
 
-      filtersEl.innerHTML = baseHtml + styleHtml + plusCatHtml;
+      filtersSecondaryEl.innerHTML = styleHtml + plusCatHtml;
     }
 
     function renderStyleSelect() {
