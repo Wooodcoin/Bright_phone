@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WallVault — Шпалери та живі паки</title>
+  <title>BrightPhone — Шпалери та живі паки</title>
   <style>
     :root {
-      --bg: #0c0e14;
-      --card: #151924;
-      --text: #f3f5fa;
-      --muted: #9aa3b8;
+      --bg: #0b0d13;
+      --card: #141824;
+      --text: #f4f6fb;
+      --muted: #9ba5bc;
       --accent: #5b8cff;
-      --live: #ff5c8a;
-      --border: rgba(255,255,255,0.09);
+      --live: #ff4f81;
+      --border: rgba(255, 255, 255, 0.09);
     }
     * { box-sizing: border-box; }
     body {
@@ -21,50 +21,69 @@
       background: var(--bg);
       color: var(--text);
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
-    header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
-    h1 { margin: 0; font-size: 24px; }
-    p.sub { margin: 0; color: var(--muted); font-size: 14px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
+    header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .brand-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .domain { font-size: 12px; color: var(--muted); }
+    p.sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
+
+    .filters {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
     button.chip {
+      flex: 0 0 auto;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 13px;
       cursor: pointer;
+      white-space: nowrap;
     }
     button.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
     .ad-slot {
       border: 1px dashed var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 10px;
       text-align: center;
       color: var(--muted);
       font-size: 12px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
-    @media (min-width: 700px) {
-      .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
     }
+
     .card {
+      position: relative;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
+      aspect-ratio: 9 / 15.5;
       display: flex;
       flex-direction: column;
+      justify-content: flex-end;
     }
     .media {
-      position: relative;
-      aspect-ratio: 9 / 16;
-      background: #090b10;
+      position: absolute;
+      inset: 0;
       cursor: pointer;
     }
     .media img, .media video {
@@ -73,34 +92,58 @@
       object-fit: cover;
       display: block;
     }
+    .media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(9, 11, 18, 0.94) 0%,
+        rgba(9, 11, 18, 0.45) 45%,
+        rgba(9, 11, 18, 0.08) 100%
+      );
+      pointer-events: none;
+    }
     .badge {
       position: absolute;
       top: 8px;
       left: 8px;
+      z-index: 2;
       padding: 4px 8px;
       border-radius: 8px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      background: rgba(0,0,0,0.65);
+      letter-spacing: 0.04em;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
     }
     .badge.live { background: var(--live); color: #fff; }
-    .body { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .title { font-size: 14px; font-weight: 600; }
-    .meta { font-size: 12px; color: var(--muted); }
-    .actions { margin-top: auto; display: flex; gap: 8px; }
+
+    .overlay {
+      position: relative;
+      z-index: 2;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .title { font-size: 14px; font-weight: 700; line-height: 1.2; }
+    .meta { font-size: 11px; color: var(--muted); }
+    .actions { display: flex; gap: 6px; margin-top: 2px; }
     .btn {
       flex: 1;
       text-align: center;
       text-decoration: none;
-      padding: 9px 10px;
+      padding: 8px 8px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       border: 0;
       cursor: pointer;
     }
     .btn-primary { background: var(--accent); color: #fff; }
-    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.14); color: var(--text); backdrop-filter: blur(6px); }
+
     dialog {
       width: min(92vw, 420px);
       border: 1px solid var(--border);
@@ -109,7 +152,7 @@
       color: var(--text);
       padding: 14px;
     }
-    dialog::backdrop { background: rgba(0,0,0,0.75); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
     .modal-media { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #000; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   </style>
@@ -117,10 +160,11 @@
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <h1>WallVault</h1>
-        <p class="sub">Безкоштовні шпалери та живі паки з оплатою через Telegram Stars</p>
+      <div class="brand-row">
+        <h1>BrightPhone</h1>
+        <span class="domain">brightphone.vercel.app</span>
       </div>
+      <p class="sub">Безкоштовні шпалери та живі паки з оплатою через Telegram Stars</p>
       <div class="filters" id="filters">
         <button class="chip active" data-filter="all">Усі</button>
         <button class="chip" data-filter="free">Безкоштовні</button>
@@ -130,15 +174,9 @@
       </div>
     </header>
 
-    <div class="ad-slot" id="monetag-top">
-      Слот під Monetag (встав сюди скрипт/зону після перевірки верстки)
-    </div>
-
+    <div class="ad-slot" id="monetag-top">Слот під Monetag (верх)</div>
     <main class="grid" id="grid"></main>
-
-    <div class="ad-slot" id="monetag-bottom">
-      Нижній слот під Monetag
-    </div>
+    <div class="ad-slot" id="monetag-bottom">Слот під Monetag (низ)</div>
   </div>
 
   <dialog id="previewModal">
@@ -152,9 +190,25 @@
   </dialog>
 
   <script>
-    const BOT_USERNAME = "your_bot_username"; // Заміни на username свого бота без @
+    const BOT_USERNAME = "your_bot_username"; // Заміни на username бота без @
 
-    // Тимчасовий масив для старту; пізніше заміниш на дані з Firebase
+    // Тимчасові прев'ю (SVG data URI), щоб не залежати від зовнішніх заглушок
+    const svgPreview = (label, c1, c2) =>
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" viewBox="0 0 540 960">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="540" height="960" fill="url(#g)"/>
+          <circle cx="270" cy="400" r="150" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
+          <text x="270" y="415" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="34" font-weight="700">${label}</text>
+        </svg>`
+      );
+
     const ITEMS = [
       {
         id: "amoled_01",
@@ -162,7 +216,7 @@
         type: "free",
         style: "amoled",
         res: "1290×2796",
-        preview: "https://placehold.co/540x960/0b0d13/5b8cff?text=AMOLED+FREE",
+        preview: svgPreview("AMOLED FREE", "#090b10", "#1b2845"),
         downloadUrl: "#free-amoled-01"
       },
       {
@@ -172,8 +226,8 @@
         style: "neon",
         res: "6 шт. · MP4 Loop",
         priceStars: 150,
-        preview: "https://placehold.co/540x960/1a0d2e/ff5c8a?text=NEON+LIVE",
-        videoPreview: "" // За потреби додай посилання на легке MP4-прев'ю
+        preview: svgPreview("NEON LIVE", "#250b3b", "#ff4f81"),
+        videoPreview: ""
       },
       {
         id: "pack_amoled_02",
@@ -182,27 +236,25 @@
         style: "amoled",
         res: "5 шт. · MP4 Loop",
         priceStars: 120,
-        preview: "https://placehold.co/540x960/111522/9aa3b8?text=PULSE+LIVE",
+        preview: svgPreview("PULSE LIVE", "#0f1526", "#5b8cff"),
         videoPreview: ""
       }
     ];
 
-    let state = { filter: "all", style: null };
+    const state = { filter: "all", style: null };
     const grid = document.getElementById("grid");
     const modal = document.getElementById("previewModal");
 
-    function tgLink(id) {
-      return `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
-    }
+    const tgLink = (id) => `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
 
     function render() {
-      const list = ITEMS.filter(item => {
+      const list = ITEMS.filter((item) => {
         const matchType = state.filter === "all" || item.type === state.filter;
         const matchStyle = !state.style || item.style === state.style;
         return matchType && matchStyle;
       });
 
-      grid.innerHTML = list.map(item => {
+      grid.innerHTML = list.map((item) => {
         const isLive = item.type === "live";
         const action = isLive
           ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars}</a>`
@@ -214,7 +266,7 @@
               <span class="badge ${isLive ? "live" : ""}">${isLive ? "LIVE PACK" : "FREE"}</span>
               <img src="${item.preview}" alt="${item.title}" loading="lazy" />
             </div>
-            <div class="body">
+            <div class="overlay">
               <div class="title">${item.title}</div>
               <div class="meta">${item.res}</div>
               <div class="actions">
@@ -230,10 +282,9 @@
     document.getElementById("filters").addEventListener("click", (e) => {
       const btn = e.target.closest("button.chip");
       if (!btn) return;
-
       if (btn.dataset.filter) {
         state.filter = btn.dataset.filter;
-        document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === btn));
       }
       if (btn.dataset.style) {
         state.style = state.style === btn.dataset.style ? null : btn.dataset.style;
@@ -245,13 +296,13 @@
     grid.addEventListener("click", (e) => {
       const target = e.target.closest("[data-open]");
       if (!target) return;
-      const item = ITEMS.find(x => x.id === target.dataset.open);
+      const item = ITEMS.find((x) => x.id === target.dataset.open);
       if (!item) return;
 
       document.getElementById("modalTitle").textContent = item.title;
       document.getElementById("modalInfo").textContent =
         item.type === "live"
-          ? `${item.res} · Ціна: ${item.priceStars} Stars · Підходить для Android/iOS (за інструкцією)`
+          ? `${item.res} · ${item.priceStars} Stars · Android/iOS`
           : `${item.res} · Безкоштовно`;
 
       const wrap = document.getElementById("modalMediaWrap");
@@ -269,7 +320,6 @@
         action.href = item.downloadUrl;
         action.setAttribute("download", "");
       }
-
       modal.showModal();
     });
 
