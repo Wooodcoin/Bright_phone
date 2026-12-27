@@ -159,18 +159,8 @@
       box-shadow: 0 0 12px rgba(0, 245, 255, 0.65);
     }
 
-    .filters-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .filters-main,
-    .filters-secondary {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-    }
+    .filters-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .filters-main, .filters-secondary { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .filters-secondary:empty { display: none; }
 
     button.chip {
@@ -222,9 +212,6 @@
       padding: 6px 12px;
       box-shadow: 0 0 14px rgba(57, 255, 156, 0.32);
     }
-    button.chip-plus:hover {
-      box-shadow: 0 0 22px rgba(57, 255, 156, 0.6);
-    }
 
     .ad-slot {
       display: none;
@@ -241,6 +228,72 @@
     }
     .ad-slot.has-ad { display: block; }
     .ad-slot iframe { max-width: 100%; border: 0; }
+
+    .bot-promo-banner {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 46, 147, 0.55);
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255, 46, 147, 0.2), transparent 55%),
+        radial-gradient(circle at 88% 80%, rgba(0, 245, 255, 0.16), transparent 55%),
+        rgba(9, 13, 28, 0.9);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 46, 147, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .bot-promo-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+    }
+    .bot-promo-title {
+      margin: 0 0 4px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .bot-promo-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .bot-promo-note {
+      margin: 6px 0 0;
+      font-size: 11.5px;
+      color: #c8f9ff;
+      opacity: 0.9;
+    }
+    .bot-cta-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--magenta), var(--violet));
+      box-shadow: 0 0 20px rgba(255, 46, 147, 0.55);
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .bot-cta-btn.is-disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      background: rgba(255, 46, 147, 0.22);
+      border: 1px solid rgba(255, 46, 147, 0.55);
+      box-shadow: none;
+    }
 
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 720px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
@@ -272,7 +325,6 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), 0 0 36px rgba(255, 46, 147, 0.55);
     }
 
-    /* Картка-плюсик для швидкого додавання шпалери */
     .card-add {
       justify-content: center;
       align-items: center;
@@ -283,10 +335,6 @@
       border-color: rgba(57, 255, 156, 0.75);
       background: radial-gradient(circle at 50% 45%, rgba(57, 255, 156, 0.16), rgba(9, 14, 30, 0.88));
       box-shadow: 0 0 24px rgba(57, 255, 156, 0.22);
-    }
-    .card-add:hover {
-      border-color: var(--lime);
-      box-shadow: 0 0 34px rgba(57, 255, 156, 0.45);
     }
     .plus-circle {
       width: 62px;
@@ -305,12 +353,12 @@
     .add-label { font-size: 13px; font-weight: 700; color: #d8ffeb; }
     .add-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
-    .media { position: absolute; inset: 0; cursor: pointer; }
-    .media img, .media video {
-      width: 100%; height: 100%; object-fit: cover; display: block;
+    .media { position: absolute; inset: 0; cursor: pointer; background: #050812; }
+    .media img, .media video, .media iframe {
+      width: 100%; height: 100%; object-fit: cover; display: block; border: 0;
       transition: transform 0.35s ease;
     }
-    .card:hover .media img { transform: scale(1.05); }
+    .card:hover .media img, .card:hover .media video { transform: scale(1.04); }
     .media::after {
       content: "";
       position: absolute;
@@ -394,7 +442,7 @@
     }
 
     .seo-footer {
-      margin-top: 24px;
+      margin-top: 16px;
       padding: 16px;
       border-radius: 16px;
       background: rgba(8, 13, 28, 0.78);
@@ -419,7 +467,7 @@
       box-shadow: 0 0 46px rgba(0, 245, 255, 0.28);
     }
     dialog::backdrop { background: rgba(2, 4, 10, 0.85); backdrop-filter: blur(5px); }
-    .modal-media { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #000; }
+    .modal-media { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #000; border: 0; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
 
     .admin-form { display: flex; flex-direction: column; gap: 8px; }
@@ -470,10 +518,18 @@
       </div>
     </header>
 
-    <!-- Контейнер під статичний банер (верх): встав сюди iframe/код банера і додай клас has-ad -->
     <div class="ad-slot" id="ad-top"></div>
     <main class="grid" id="grid"></main>
-    <!-- Контейнер під статичний банер (низ): встав сюди iframe/код банера і додай клас has-ad -->
+
+    <section class="bot-promo-banner" id="botPromoBanner" aria-label="Telegram Live Packs">
+      <div>
+        <h2 class="bot-promo-title" id="botBannerTitle"></h2>
+        <p class="bot-promo-sub" id="botBannerSub"></p>
+        <p class="bot-promo-note" id="botBannerNote"></p>
+      </div>
+      <button class="bot-cta-btn is-disabled" id="botBannerCta" type="button" disabled></button>
+    </section>
+
     <div class="ad-slot" id="ad-bottom"></div>
 
     <footer class="seo-footer" aria-label="About BrightPhone">
@@ -493,7 +549,6 @@
     <a class="btn btn-neon-dl" id="modalAction" target="_blank" rel="noopener"></a>
   </dialog>
 
-  <!-- Швидкий плюсик: створити категорію -->
   <dialog id="quickCatModal">
     <div class="modal-top">
       <strong id="quickCatTitle"></strong>
@@ -507,7 +562,6 @@
     </div>
   </dialog>
 
-  <!-- Швидкий плюсик: додати шпалеру в поточну категорію -->
   <dialog id="quickItemModal">
     <div class="modal-top">
       <strong id="quickItemTitle"></strong>
@@ -599,6 +653,11 @@
         seoTitle: "Неонові та dark fantasy шпалери 9:16",
         seoP1: "BrightPhone — каталог вертикальних шпалер на телефон: безкоштовні neon wallpapers, колекція Battle Beasts у стилі dark fantasy phone backgrounds та добірки live wallpapers.",
         seoP2: "Шпалери адаптовані під сучасні екрани смартфонів (зокрема 1290×2796), а живі паки доступні через Telegram Stars.",
+        botBannerTitle: "Більше живих шпалер у Telegram-боті",
+        botBannerSub: "Повна колекція анімованих паків за доступною вартістю у Telegram Stars.",
+        botBannerNote: "Підказка: для MP4 на Android потрібен плеєр живих шпалер, на iOS — Live Photo.",
+        botCtaSoon: "Бот готується",
+        botCtaGo: "Відкрити бота",
         visitsTitle: "Переглядів сайту",
         all: "Усі",
         free: "Безкоштовні",
@@ -622,9 +681,9 @@
         quickCatSlugPh: "slug авто (напр. anime_2027)",
         quickCatSave: "Створити розділ",
         quickItemTitle: "Нова шпалера",
-        quickFileNamePh: "Файл у GitHub (напр. 20276.png)",
+        quickFileNamePh: "Файл у GitHub (напр. 20276.png або .mp4)",
         quickTitlePh: "Назва (якщо пусто — з імені файлу)",
-        quickPreviewPh: "URL прев'ю (або авто з Cloudinary/GitHub)",
+        quickPreviewPh: "URL прев'ю або відео (Cloudinary / .mp4)",
         quickDownloadPh: "URL завантаження (Cloudinary або GitHub)",
         quickItemSave: "Зберегти шпалеру",
         quickCatInfo: (slug) => `Розділ: ${slug || "без розділу"}`,
@@ -647,7 +706,7 @@
         noStyle: "Без розділу",
         resPh: "Роздільна здатність / опис (1290×2796)",
         starsPh: "Ціна в Stars (для live)",
-        previewPh: "URL картинки прев'ю (https://...)",
+        previewPh: "URL прев'ю або відео (https://...)",
         dlPh: "URL завантаження (для free)",
         saveItem: "Додати / Оновити в каталозі",
         cardsLabel: "Картки в каталозі:",
@@ -669,6 +728,11 @@
         seoTitle: "Neon & Dark Fantasy 9:16 Wallpapers",
         seoP1: "BrightPhone is a vertical mobile catalog featuring free neon wallpapers, Battle Beasts dark fantasy phone backgrounds, and curated live wallpapers.",
         seoP2: "Designed for tall OLED displays (including 1290×2796), with live packs available via Telegram Stars.",
+        botBannerTitle: "More Live Wallpapers in Our Telegram Bot",
+        botBannerSub: "Full animated pack collection at an affordable price with Telegram Stars.",
+        botBannerNote: "Tip: Android MP4 requires a live wallpaper player; iOS uses Live Photo.",
+        botCtaSoon: "Bot coming soon",
+        botCtaGo: "Open Bot",
         visitsTitle: "Site visits",
         all: "All",
         free: "Free",
@@ -692,9 +756,9 @@
         quickCatSlugPh: "slug auto (e.g. anime_2027)",
         quickCatSave: "Create category",
         quickItemTitle: "New Wallpaper",
-        quickFileNamePh: "GitHub file (e.g. 20276.png)",
+        quickFileNamePh: "GitHub file (e.g. 20276.png or .mp4)",
         quickTitlePh: "Title (optional — from filename)",
-        quickPreviewPh: "Preview URL (or auto from Cloudinary/GitHub)",
+        quickPreviewPh: "Preview or video URL (Cloudinary / .mp4)",
         quickDownloadPh: "Download URL (Cloudinary or GitHub)",
         quickItemSave: "Save wallpaper",
         quickCatInfo: (slug) => `Category: ${slug || "uncategorized"}`,
@@ -717,7 +781,7 @@
         noStyle: "No category",
         resPh: "Resolution / note (1290×2796)",
         starsPh: "Price in Stars (for live)",
-        previewPh: "Preview image URL (https://...)",
+        previewPh: "Preview or video URL (https://...)",
         dlPh: "Download URL (for free)",
         saveItem: "Add / Update catalog item",
         cardsLabel: "Catalog items:",
@@ -765,13 +829,37 @@
     const t = () => I18N[lang];
     const isAdmin = () => Boolean(auth.currentUser);
     const hasBot = () => Boolean(BOT_USERNAME && BOT_USERNAME !== "your_bot_username");
-    const tgLink = (id) => `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}`;
+    const tgLink = (id) => id ? `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}` : `https://t.me/${BOT_USERNAME}`;
     const normalizeSlug = (val) => val.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+
+    function isCloudinaryEmbed(url) {
+      return typeof url === "string" && url.includes("player.cloudinary.com/embed/");
+    }
+
+    function isVideoUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) || url.includes("/video/upload/");
+    }
 
     function buildCloudinaryPreview(url) {
       if (!url || !url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) return url;
       if (url.includes(`/image/upload/${CLOUDINARY_PREVIEW_TRANSFORM}/`)) return url;
       return url.replace("/image/upload/", `/image/upload/${CLOUDINARY_PREVIEW_TRANSFORM}/`);
+    }
+
+    function renderMediaElement(item, className = "", isModal = false) {
+      const src = item.preview || item.downloadUrl || "";
+      const poster = item.posterUrl || (isVideoUrl(src) ? "" : src);
+
+      if (isCloudinaryEmbed(src)) {
+        return `<iframe class="${className}" src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+      }
+      if (item.mediaType === "video" || isVideoUrl(src)) {
+        const posterAttr = poster ? ` poster="${poster}"` : "";
+        const controlsAttr = isModal ? " controls" : "";
+        return `<video class="${className}" src="${src}"${posterAttr} autoplay muted loop playsinline preload="metadata"${controlsAttr}></video>`;
+      }
+      return `<img class="${className}" src="${src}" alt="${t().altPrefix} ${item.title}" loading="lazy" />`;
     }
 
     function syncAdSlots() {
@@ -781,6 +869,26 @@
         const hasContent = Boolean(el.querySelector("iframe, script, ins, img, a") || el.textContent.trim().length > 0);
         el.classList.toggle("has-ad", hasContent);
       });
+    }
+
+    function renderBotBanner() {
+      const tr = t();
+      document.getElementById("botBannerTitle").textContent = tr.botBannerTitle;
+      document.getElementById("botBannerSub").textContent = tr.botBannerSub;
+      document.getElementById("botBannerNote").textContent = tr.botBannerNote;
+
+      const cta = document.getElementById("botBannerCta");
+      if (hasBot()) {
+        cta.disabled = false;
+        cta.classList.remove("is-disabled");
+        cta.textContent = tr.botCtaGo;
+        cta.onclick = () => window.open(tgLink(""), "_blank", "noopener");
+      } else {
+        cta.disabled = true;
+        cta.classList.add("is-disabled");
+        cta.textContent = tr.botCtaSoon;
+        cta.onclick = null;
+      }
     }
 
     function renderVisitsBadge() {
@@ -816,6 +924,7 @@
       document.getElementById("seoTitle").textContent = tr.seoTitle;
       document.getElementById("seoP1").textContent = tr.seoP1;
       document.getElementById("seoP2").textContent = tr.seoP2;
+      renderBotBanner();
       renderVisitsBadge();
       document.getElementById("closeModal").textContent = tr.close;
       document.getElementById("closeQuickCat").textContent = tr.close;
@@ -907,10 +1016,7 @@
 
     function renderCategoryList() {
       const tr = t();
-      if (!auth.currentUser) {
-        catList.innerHTML = "";
-        return;
-      }
+      if (!auth.currentUser) { catList.innerHTML = ""; return; }
       if (!hasFirestoreCategories || categories.length === 0) {
         catList.innerHTML = `<div class="meta">${tr.noCats}</div>`;
         return;
@@ -931,10 +1037,7 @@
 
     function renderAdminList() {
       const tr = t();
-      if (!auth.currentUser) {
-        adminList.innerHTML = "";
-        return;
-      }
+      if (!auth.currentUser) { adminList.innerHTML = ""; return; }
       if (!hasFirestoreDocs || items.length === 0) {
         adminList.innerHTML = `<div class="meta">${tr.noCards}</div>`;
         return;
@@ -988,7 +1091,7 @@
             <article class="card ${isLive ? "is-live" : ""}">
               <div class="media" data-open="${item.id}">
                 <span class="badge ${isLive ? "live" : ""}">${isLive ? tr.badgeLive : tr.badgeFree}</span>
-                <img src="${item.preview}" alt="${tr.altPrefix} ${item.title}" loading="lazy" />
+                ${renderMediaElement(item, "", false)}
               </div>
               <div class="overlay">
                 <div class="title">${item.title}</div>
@@ -1100,6 +1203,7 @@
         document.getElementById("quickItemCatInfo").textContent = t().quickCatInfo(state.style);
         document.getElementById("quickFileName").value = "";
         document.getElementById("quickTitle").value = "";
+        document.getElementById("quickType").value = state.filter === "live" ? "live" : "free";
         document.getElementById("quickPreview").value = "";
         document.getElementById("quickDownload").value = "";
         document.getElementById("quickItemStatus").textContent = "";
@@ -1122,7 +1226,7 @@
       document.getElementById("modalInfo").textContent = item.type === "live"
         ? `${item.res || ""} · ${item.priceStars || 150} Stars`
         : `${item.res || ""} · ${tr.freeLabel} · ⬇ ${item.downloads || 0}`;
-      document.getElementById("modalMediaWrap").innerHTML = `<img class="modal-media" src="${item.preview}" alt="${item.title}" />`;
+      document.getElementById("modalMediaWrap").innerHTML = renderMediaElement(item, "modal-media", true);
 
       const action = document.getElementById("modalAction");
       if (item.type === "live") {
@@ -1145,7 +1249,6 @@
       previewModal.showModal();
     });
 
-    // Авто-slug у швидкому плюсику категорії
     document.getElementById("quickCatLabel").addEventListener("input", (e) => {
       const slugInput = document.getElementById("quickCatSlug");
       if (!slugInput.dataset.manual) {
@@ -1161,10 +1264,7 @@
       const label = document.getElementById("quickCatLabel").value.trim();
       const slug = normalizeSlug(document.getElementById("quickCatSlug").value || label);
       const status = document.getElementById("quickCatStatus");
-      if (!slug || !label) {
-        status.textContent = tr.catNeed;
-        return;
-      }
+      if (!slug || !label) { status.textContent = tr.catNeed; return; }
       try {
         await setDoc(doc(db, "categories", slug), { slug, label, order: categories.length + 1 });
         state.style = slug;
@@ -1185,20 +1285,19 @@
       const downloadUrl = rawDownload || (type === "free" ? ghUrl : "");
       const rawPreview = document.getElementById("quickPreview").value.trim();
       const preview = rawPreview || buildCloudinaryPreview(downloadUrl) || ghUrl;
+      const mediaType = (type === "live" || isVideoUrl(preview) || isCloudinaryEmbed(preview)) ? "video" : "image";
       const baseName = cleanFile.replace(/\.[a-z0-9]+$/i, "") || `wp_${Date.now()}`;
       const title = document.getElementById("quickTitle").value.trim() || baseName;
       const id = normalizeSlug(`${state.style || "wp"}_${baseName}_${Math.floor(Math.random() * 90 + 10)}`);
       const status = document.getElementById("quickItemStatus");
 
-      if (!preview) {
-        status.textContent = tr.quickNeed;
-        return;
-      }
+      if (!preview) { status.textContent = tr.quickNeed; return; }
 
       try {
         await setDoc(doc(db, "wallpapers", id), {
           title,
           type,
+          mediaType,
           style: state.style || "",
           res: document.getElementById("quickRes").value.trim() || "1290×2796",
           priceStars: Number(document.getElementById("quickStars").value) || 150,
@@ -1215,6 +1314,7 @@
 
     document.getElementById("openAdmin").addEventListener("click", () => {
       if (!auth.currentUser) adminStatus.textContent = "";
+      document.getElementById("itemType").value = state.filter === "live" ? "live" : "free";
       adminModal.showModal();
     });
 
@@ -1237,10 +1337,7 @@
       const slug = normalizeSlug(document.getElementById("catSlug").value);
       const label = document.getElementById("catLabel").value.trim();
       const order = Number(document.getElementById("catOrder").value) || 0;
-      if (!slug || !label) {
-        adminStatus.textContent = tr.catNeed;
-        return;
-      }
+      if (!slug || !label) { adminStatus.textContent = tr.catNeed; return; }
       try {
         await setDoc(doc(db, "categories", slug), { slug, label, order });
         adminStatus.textContent = tr.catSaved(label);
@@ -1271,20 +1368,20 @@
       const tr = t();
       const id = document.getElementById("itemId").value.trim();
       const existing = items.find((x) => x.id === id);
+      const type = document.getElementById("itemType").value;
+      const preview = document.getElementById("itemPreview").value.trim();
       const payload = {
         title: document.getElementById("itemTitle").value.trim(),
-        type: document.getElementById("itemType").value,
+        type,
+        mediaType: (type === "live" || isVideoUrl(preview) || isCloudinaryEmbed(preview)) ? "video" : "image",
         style: itemStyleSelect.value,
         res: document.getElementById("itemRes").value.trim(),
         priceStars: Number(document.getElementById("itemStars").value) || 150,
-        preview: document.getElementById("itemPreview").value.trim(),
+        preview,
         downloadUrl: document.getElementById("itemDownload").value.trim(),
         downloads: existing?.downloads || 0
       };
-      if (!id || !payload.title || !payload.preview) {
-        adminStatus.textContent = tr.itemNeed;
-        return;
-      }
+      if (!id || !payload.title || !payload.preview) { adminStatus.textContent = tr.itemNeed; return; }
       try {
         await setDoc(doc(db, "wallpapers", id), payload);
         adminStatus.textContent = tr.itemSaved;
@@ -1312,7 +1409,10 @@
       }
     });
 
-    document.getElementById("closeModal").addEventListener("click", () => previewModal.close());
+    document.getElementById("closeModal").addEventListener("click", () => {
+      document.getElementById("modalMediaWrap").innerHTML = "";
+      previewModal.close();
+    });
     document.getElementById("closeQuickCat").addEventListener("click", () => quickCatModal.close());
     document.getElementById("closeQuickItem").addEventListener("click", () => quickItemModal.close());
     document.getElementById("closeAdmin").addEventListener("click", () => adminModal.close());
