@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Bright Phone — безкоштовні неонові шпалери на телефон, dark fantasy Battle Beasts та живі паки з оплатою через Telegram Stars." />
-  <meta name="keywords" content="neon wallpapers, dark fantasy phone backgrounds, battle beasts wallpapers, live wallpapers, шпалери на телефон, 9:16 wallpapers" />
+  <meta name="description" content="Bright Phone — free neon phone wallpapers, dark fantasy Battle Beasts, and live wallpaper packs available via Telegram Stars." />
+  <meta name="keywords" content="neon wallpapers, dark fantasy phone backgrounds, battle beasts wallpapers, live wallpapers, 9:16 wallpapers" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://brightphone.vercel.app/" />
 
@@ -26,7 +26,7 @@
       "name": "BrightPhone — Futura Wallpapers",
       "url": "https://brightphone.vercel.app/",
       "description": "Vertical 9:16 neon wallpapers, dark fantasy Battle Beasts backgrounds, and live wallpaper packs.",
-      "inLanguage": ["uk", "en"]
+      "inLanguage": ["en", "uk"]
     }
   </script>
 
@@ -57,7 +57,6 @@
       overflow-x: hidden;
     }
 
-    /* Неоновий фон з GitHub */
     .neon-bg {
       position: fixed;
       inset: 0;
@@ -576,7 +575,7 @@
         <option value="live"></option>
       </select>
       <input type="text" id="quickRes" value="1290×2796" />
-      <input type="number" id="quickStars" value="150" />
+      <input type="number" id="quickStars" value="10" />
       <input type="url" id="quickPreview" />
       <input type="url" id="quickDownload" />
       <button class="btn btn-neon-dl" id="quickItemSave" type="button"></button>
@@ -615,7 +614,7 @@
       </select>
       <select id="itemStyle"></select>
       <input type="text" id="itemRes" />
-      <input type="number" id="itemStars" value="150" />
+      <input type="number" id="itemStars" value="10" />
       <input type="url" id="itemPreview" />
       <input type="url" id="itemDownload" />
       <button class="btn btn-primary" id="saveItemBtn" type="button"></button>
@@ -663,7 +662,7 @@
         free: "Безкоштовні",
         live: "Живі паки",
         badgeFree: "FREE",
-        badgeLive: "LIVE PACK",
+        badgeLive: "ПРИКЛАД",
         view: "Огляд",
         download: "Скачати",
         close: "Закрити",
@@ -738,7 +737,7 @@
         free: "Free",
         live: "Live Packs",
         badgeFree: "FREE",
-        badgeLive: "LIVE PACK",
+        badgeLive: "EXAMPLE",
         view: "Preview",
         download: "Download",
         close: "Close",
@@ -802,7 +801,7 @@
     const defaultCategories = [];
     const defaultItems = [];
 
-    let lang = localStorage.getItem("bp_lang") === "en" ? "en" : "uk";
+    let lang = localStorage.getItem("bp_lang") || (navigator.language?.toLowerCase().startsWith("uk") ? "uk" : "en");
     let categories = [...defaultCategories];
     let hasFirestoreCategories = false;
     let items = [...defaultItems];
@@ -1083,8 +1082,8 @@
           const downloadsCount = item.downloads || 0;
           const action = isLive
             ? (hasBot()
-              ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars || 150}</a>`
-              : `<button class="btn btn-primary" type="button" data-open="${item.id}">★ ${item.priceStars || 150}</button>`)
+              ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars || 10}</a>`
+              : `<button class="btn btn-primary" type="button" data-open="${item.id}">★ ${item.priceStars || 10}</button>`)
             : `<a class="btn btn-neon-dl" href="${item.downloadUrl || "#"}" data-download="${item.id}" download>${tr.download}</a>`;
 
           return `
@@ -1204,6 +1203,7 @@
         document.getElementById("quickFileName").value = "";
         document.getElementById("quickTitle").value = "";
         document.getElementById("quickType").value = state.filter === "live" ? "live" : "free";
+        document.getElementById("quickStars").value = "10";
         document.getElementById("quickPreview").value = "";
         document.getElementById("quickDownload").value = "";
         document.getElementById("quickItemStatus").textContent = "";
@@ -1224,7 +1224,7 @@
       const tr = t();
       document.getElementById("modalTitle").textContent = item.title;
       document.getElementById("modalInfo").textContent = item.type === "live"
-        ? `${item.res || ""} · ${item.priceStars || 150} Stars`
+        ? `${item.res || ""} · ${tr.badgeLive} · ${item.priceStars || 10} Stars`
         : `${item.res || ""} · ${tr.freeLabel} · ⬇ ${item.downloads || 0}`;
       document.getElementById("modalMediaWrap").innerHTML = renderMediaElement(item, "modal-media", true);
 
@@ -1232,7 +1232,7 @@
       if (item.type === "live") {
         action.removeAttribute("download");
         if (hasBot()) {
-          action.textContent = tr.buyTg(item.priceStars || 150);
+          action.textContent = tr.buyTg(item.priceStars || 10);
           action.href = tgLink(item.id);
           action.onclick = null;
         } else {
@@ -1300,7 +1300,7 @@
           mediaType,
           style: state.style || "",
           res: document.getElementById("quickRes").value.trim() || "1290×2796",
-          priceStars: Number(document.getElementById("quickStars").value) || 150,
+          priceStars: Number(document.getElementById("quickStars").value) || 10,
           preview,
           downloadUrl,
           downloads: 0
@@ -1315,6 +1315,7 @@
     document.getElementById("openAdmin").addEventListener("click", () => {
       if (!auth.currentUser) adminStatus.textContent = "";
       document.getElementById("itemType").value = state.filter === "live" ? "live" : "free";
+      document.getElementById("itemStars").value = "10";
       adminModal.showModal();
     });
 
@@ -1376,7 +1377,7 @@
         mediaType: (type === "live" || isVideoUrl(preview) || isCloudinaryEmbed(preview)) ? "video" : "image",
         style: itemStyleSelect.value,
         res: document.getElementById("itemRes").value.trim(),
-        priceStars: Number(document.getElementById("itemStars").value) || 150,
+        priceStars: Number(document.getElementById("itemStars").value) || 10,
         preview,
         downloadUrl: document.getElementById("itemDownload").value.trim(),
         downloads: existing?.downloads || 0
