@@ -162,6 +162,53 @@
     .filters-main, .filters-secondary { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .filters-secondary:empty { display: none; }
 
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(123, 92, 255, 0.42);
+      background: rgba(10, 14, 28, 0.78);
+      padding-right: 4px;
+      backdrop-filter: blur(10px);
+    }
+    .cat-pill.active {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.65);
+    }
+    .cat-pill .chip.chip-sub {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      transform: none;
+      padding-right: 6px;
+    }
+    .cat-pill.active .chip.chip-sub {
+      color: #04060d;
+      font-weight: 800;
+    }
+    .pencil-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      background: rgba(4, 10, 22, 0.85);
+      color: var(--cyan);
+      font-size: 11px;
+      line-height: 1;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .pencil-btn:hover {
+      background: var(--cyan);
+      color: #04060d;
+      transform: scale(1.08);
+    }
+
     button.chip {
       flex: 0 0 auto;
       border: 1px solid rgba(0, 245, 255, 0.36);
@@ -383,7 +430,8 @@
     }
 
     .overlay { position: relative; z-index: 2; padding: 11px; display: flex; flex-direction: column; gap: 6px; }
-    .title { font-size: 14px; font-weight: 700; line-height: 1.22; }
+    .title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .title { font-size: 14px; font-weight: 700; line-height: 1.22; word-break: break-word; }
     .meta { font-size: 11px; color: var(--muted); }
     .actions { display: flex; gap: 7px; margin-top: 3px; }
     .btn {
@@ -461,7 +509,7 @@
     .seo-footer p:last-child { margin-bottom: 0; }
 
     dialog {
-      width: min(92vw, 430px); border: 1.5px solid rgba(0, 245, 255, 0.55); border-radius: 18px;
+      width: min(92vw, 440px); border: 1.5px solid rgba(0, 245, 255, 0.55); border-radius: 18px;
       background: #0a1021; color: var(--text); padding: 14px;
       box-shadow: 0 0 46px rgba(0, 245, 255, 0.28);
     }
@@ -474,6 +522,7 @@
       width: 100%; padding: 9px 10px; border-radius: 10px;
       border: 1px solid rgba(0, 245, 255, 0.28); background: #060a14; color: var(--text); font-size: 13px;
     }
+    .field-label { font-size: 11px; color: var(--muted); margin-bottom: -4px; }
     .admin-section-title {
       font-size: 12px; font-weight: 700; color: var(--cyan);
       margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0, 245, 255, 0.2);
@@ -507,7 +556,7 @@
             <button class="lang-btn active" type="button" data-lang="uk">UK</button>
             <button class="lang-btn" type="button" data-lang="en">EN</button>
           </div>
-          <button class="chip" id="openAdmin">Admin</button>
+          <button class="chip" id="openAdmin" type="button">Admin</button>
         </div>
       </div>
       <p class="sub" id="heroSub"></p>
@@ -541,17 +590,62 @@
   <dialog id="previewModal">
     <div class="modal-top">
       <strong id="modalTitle"></strong>
-      <button class="chip" id="closeModal"></button>
+      <button class="chip" id="closeModal" type="button"></button>
     </div>
     <div id="modalMediaWrap"></div>
     <p class="meta" id="modalInfo" style="margin:10px 0;"></p>
     <a class="btn btn-neon-dl" id="modalAction" target="_blank" rel="noopener"></a>
   </dialog>
 
+  <dialog id="editCatModal">
+    <div class="modal-top">
+      <strong id="editCatTitle"></strong>
+      <button class="chip" id="closeEditCat" type="button"></button>
+    </div>
+    <div class="admin-form">
+      <div class="meta" id="editCatSlugInfo"></div>
+      <div class="field-label" id="editCatLabelLbl"></div>
+      <input type="text" id="editCatLabel" />
+      <div class="field-label" id="editCatOrderLbl"></div>
+      <input type="number" id="editCatOrder" />
+      <button class="btn btn-neon-dl" id="editCatSave" type="button"></button>
+      <div class="admin-status" id="editCatStatus"></div>
+    </div>
+  </dialog>
+
+  <dialog id="editItemModal">
+    <div class="modal-top">
+      <strong id="editItemTitleModal"></strong>
+      <button class="chip" id="closeEditItem" type="button"></button>
+    </div>
+    <div class="admin-form">
+      <div class="meta" id="editItemIdInfo"></div>
+      <div class="field-label" id="editItemTitleLbl"></div>
+      <input type="text" id="editItemTitle" />
+      <div class="field-label" id="editItemTypeLbl"></div>
+      <select id="editItemType">
+        <option value="free"></option>
+        <option value="live"></option>
+      </select>
+      <div class="field-label" id="editItemStyleLbl"></div>
+      <select id="editItemStyle"></select>
+      <div class="field-label" id="editItemResLbl"></div>
+      <input type="text" id="editItemRes" />
+      <div class="field-label" id="editItemStarsLbl"></div>
+      <input type="number" id="editItemStars" />
+      <div class="field-label" id="editItemPreviewLbl"></div>
+      <input type="url" id="editItemPreview" />
+      <div class="field-label" id="editItemDownloadLbl"></div>
+      <input type="url" id="editItemDownload" />
+      <button class="btn btn-neon-dl" id="editItemSave" type="button"></button>
+      <div class="admin-status" id="editItemStatus"></div>
+    </div>
+  </dialog>
+
   <dialog id="quickCatModal">
     <div class="modal-top">
       <strong id="quickCatTitle"></strong>
-      <button class="chip" id="closeQuickCat"></button>
+      <button class="chip" id="closeQuickCat" type="button"></button>
     </div>
     <div class="admin-form">
       <input type="text" id="quickCatLabel" />
@@ -564,7 +658,7 @@
   <dialog id="quickItemModal">
     <div class="modal-top">
       <strong id="quickItemTitle"></strong>
-      <button class="chip" id="closeQuickItem"></button>
+      <button class="chip" id="closeQuickItem" type="button"></button>
     </div>
     <div class="admin-form">
       <div class="meta" id="quickItemCatInfo"></div>
@@ -586,13 +680,13 @@
   <dialog id="adminModal">
     <div class="modal-top">
       <strong id="adminTitle"></strong>
-      <button class="chip" id="closeAdmin"></button>
+      <button class="chip" id="closeAdmin" type="button"></button>
     </div>
 
     <div id="authBox" class="admin-form">
       <input type="email" id="adminEmail" autocomplete="username" />
       <input type="password" id="adminPassword" autocomplete="current-password" />
-      <button class="btn btn-primary" id="loginBtn"></button>
+      <button class="btn btn-primary" id="loginBtn" type="button"></button>
     </div>
 
     <div id="addBox" class="admin-form" style="display:none;">
@@ -673,11 +767,28 @@
         noBot: "Telegram-бот ще не підключений",
         dlAction: "Завантажити шпалери",
         addCatPlus: "+ Розділ",
+        editCatTitle: "Редагувати розділ",
+        editCatSlugInfo: (slug) => `Slug: ${slug}`,
+        editCatLabelLbl: "Назва (EN рекомендовано)",
+        editCatOrderLbl: "Порядок сортування",
+        editCatSave: "Зберегти розділ",
+        editCatNeed: "Вкажи назву розділу.",
+        editItemTitleModal: "Редагувати шпалеру",
+        editItemIdInfo: (id) => `ID: ${id}`,
+        editItemTitleLbl: "Назва (EN рекомендовано)",
+        editItemTypeLbl: "Тип",
+        editItemStyleLbl: "Розділ",
+        editItemResLbl: "Роздільна здатність",
+        editItemStarsLbl: "Ціна в Stars",
+        editItemPreviewLbl: "URL прев'ю / заміна зображення або відео",
+        editItemDownloadLbl: "URL завантаження (для free)",
+        editItemSave: "Зберегти зміни",
+        editTooltip: "Редагувати",
         addWallpaperCard: "Додати шпалеру",
         addWallpaperSub: "Швидке додавання в розділ",
         quickCatTitle: "Новий розділ",
-        quickCatLabelPh: "Назва (напр. Anime 2027)",
-        quickCatSlugPh: "slug авто (напр. anime_2027)",
+        quickCatLabelPh: "Назва (напр. Neon Cyber)",
+        quickCatSlugPh: "slug авто (напр. neon_cyber)",
         quickCatSave: "Створити розділ",
         quickItemTitle: "Нова шпалера",
         quickFileNamePh: "Файл у GitHub (напр. 20276.png або .mp4)",
@@ -692,14 +803,14 @@
         login: "Увійти",
         logout: "Вийти",
         catsTitle: "Розділи (categories)",
-        catSlugPh: "slug (напр. ny2027)",
-        catLabelPh: "Назва (напр. 2027)",
+        catSlugPh: "slug (напр. neon_cyber)",
+        catLabelPh: "Назва (напр. Neon Cyber)",
         saveCat: "Додати / Оновити розділ",
         noCats: "Розділів ще немає. Додай перший вище.",
         del: "Видалити",
         itemsTitle: "Шпалери / Паки (wallpapers)",
-        itemIdPh: "ID (напр. ny_2027_01)",
-        itemTitlePh: "Описова назва шпалер/паку",
+        itemIdPh: "ID (напр. neon_01)",
+        itemTitlePh: "Назва шпалер/паку (EN)",
         typeFree: "free (Безкоштовно)",
         typeLive: "live (Живий пак)",
         noStyle: "Без розділу",
@@ -748,11 +859,28 @@
         noBot: "Telegram bot is not connected yet",
         dlAction: "Download wallpaper",
         addCatPlus: "+ Category",
+        editCatTitle: "Edit Category",
+        editCatSlugInfo: (slug) => `Slug: ${slug}`,
+        editCatLabelLbl: "Label",
+        editCatOrderLbl: "Sort order",
+        editCatSave: "Save category",
+        editCatNeed: "Enter a category label.",
+        editItemTitleModal: "Edit Wallpaper",
+        editItemIdInfo: (id) => `ID: ${id}`,
+        editItemTitleLbl: "Title",
+        editItemTypeLbl: "Type",
+        editItemStyleLbl: "Category",
+        editItemResLbl: "Resolution",
+        editItemStarsLbl: "Price in Stars",
+        editItemPreviewLbl: "Preview / replace image or video URL",
+        editItemDownloadLbl: "Download URL (for free)",
+        editItemSave: "Save changes",
+        editTooltip: "Edit",
         addWallpaperCard: "Add wallpaper",
         addWallpaperSub: "Quick add into category",
         quickCatTitle: "New Category",
-        quickCatLabelPh: "Label (e.g. Anime 2027)",
-        quickCatSlugPh: "slug auto (e.g. anime_2027)",
+        quickCatLabelPh: "Label (e.g. Neon Cyber)",
+        quickCatSlugPh: "slug auto (e.g. neon_cyber)",
         quickCatSave: "Create category",
         quickItemTitle: "New Wallpaper",
         quickFileNamePh: "GitHub file (e.g. 20276.png or .mp4)",
@@ -767,14 +895,14 @@
         login: "Sign in",
         logout: "Sign out",
         catsTitle: "Categories",
-        catSlugPh: "slug (e.g. ny2027)",
-        catLabelPh: "Label (e.g. 2027)",
+        catSlugPh: "slug (e.g. neon_cyber)",
+        catLabelPh: "Label (e.g. Neon Cyber)",
         saveCat: "Add / Update category",
         noCats: "No categories yet. Add the first one above.",
         del: "Delete",
         itemsTitle: "Wallpapers / Packs",
-        itemIdPh: "ID (e.g. ny_2027_01)",
-        itemTitlePh: "Descriptive title",
+        itemIdPh: "ID (e.g. neon_01)",
+        itemTitlePh: "Title",
         typeFree: "free (Free)",
         typeLive: "live (Live pack)",
         noStyle: "No category",
@@ -807,6 +935,8 @@
     let items = [...defaultItems];
     let hasFirestoreDocs = false;
     let siteVisits = null;
+    let editingCategoryId = null;
+    let editingItemId = null;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -819,7 +949,10 @@
     const grid = document.getElementById("grid");
     const catList = document.getElementById("catList");
     const itemStyleSelect = document.getElementById("itemStyle");
+    const editItemStyleSelect = document.getElementById("editItemStyle");
     const previewModal = document.getElementById("previewModal");
+    const editCatModal = document.getElementById("editCatModal");
+    const editItemModal = document.getElementById("editItemModal");
     const quickCatModal = document.getElementById("quickCatModal");
     const quickItemModal = document.getElementById("quickItemModal");
     const adminModal = document.getElementById("adminModal");
@@ -830,6 +963,19 @@
     const hasBot = () => Boolean(BOT_USERNAME && BOT_USERNAME !== "your_bot_username");
     const tgLink = (id) => id ? `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(id)}` : `https://t.me/${BOT_USERNAME}`;
     const normalizeSlug = (val) => val.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(val) {
+      return escapeHtml(val);
+    }
 
     function isCloudinaryEmbed(url) {
       return typeof url === "string" && url.includes("player.cloudinary.com/embed/");
@@ -851,14 +997,15 @@
       const poster = item.posterUrl || (isVideoUrl(src) ? "" : src);
 
       if (isCloudinaryEmbed(src)) {
-        return `<iframe class="${className}" src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+        return `<iframe class="${escapeAttr(className)}" src="${escapeAttr(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
       }
       if (item.mediaType === "video" || isVideoUrl(src)) {
-        const posterAttr = poster ? ` poster="${poster}"` : "";
+        const posterAttr = poster ? ` poster="${escapeAttr(poster)}"` : "";
+        const preloadAttr = isModal ? "metadata" : "none";
         const controlsAttr = isModal ? " controls" : "";
-        return `<video class="${className}" src="${src}"${posterAttr} autoplay muted loop playsinline preload="metadata"${controlsAttr}></video>`;
+        return `<video class="${escapeAttr(className)}" src="${escapeAttr(src)}"${posterAttr} autoplay muted loop playsinline preload="${preloadAttr}"${controlsAttr}></video>`;
       }
-      return `<img class="${className}" src="${src}" alt="${t().altPrefix} ${item.title}" loading="lazy" />`;
+      return `<img class="${escapeAttr(className)}" src="${escapeAttr(src)}" alt="${escapeAttr(t().altPrefix)} ${escapeAttr(item.title)}" loading="lazy" />`;
     }
 
     function syncAdSlots() {
@@ -926,9 +1073,28 @@
       renderBotBanner();
       renderVisitsBadge();
       document.getElementById("closeModal").textContent = tr.close;
+      document.getElementById("closeEditCat").textContent = tr.close;
+      document.getElementById("closeEditItem").textContent = tr.close;
       document.getElementById("closeQuickCat").textContent = tr.close;
       document.getElementById("closeQuickItem").textContent = tr.close;
       document.getElementById("closeAdmin").textContent = tr.close;
+
+      document.getElementById("editCatTitle").textContent = tr.editCatTitle;
+      document.getElementById("editCatLabelLbl").textContent = tr.editCatLabelLbl;
+      document.getElementById("editCatOrderLbl").textContent = tr.editCatOrderLbl;
+      document.getElementById("editCatSave").textContent = tr.editCatSave;
+
+      document.getElementById("editItemTitleModal").textContent = tr.editItemTitleModal;
+      document.getElementById("editItemTitleLbl").textContent = tr.editItemTitleLbl;
+      document.getElementById("editItemTypeLbl").textContent = tr.editItemTypeLbl;
+      document.getElementById("editItemStyleLbl").textContent = tr.editItemStyleLbl;
+      document.getElementById("editItemResLbl").textContent = tr.editItemResLbl;
+      document.getElementById("editItemStarsLbl").textContent = tr.editItemStarsLbl;
+      document.getElementById("editItemPreviewLbl").textContent = tr.editItemPreviewLbl;
+      document.getElementById("editItemDownloadLbl").textContent = tr.editItemDownloadLbl;
+      document.getElementById("editItemSave").textContent = tr.editItemSave;
+      document.getElementById("editItemType").options[0].textContent = tr.typeFree;
+      document.getElementById("editItemType").options[1].textContent = tr.typeLive;
 
       document.getElementById("quickCatTitle").textContent = tr.quickCatTitle;
       document.getElementById("quickCatLabel").placeholder = tr.quickCatLabelPh;
@@ -982,42 +1148,54 @@
         { filter: "live", label: tr.live }
       ];
       filtersMainEl.innerHTML = baseChips.map((c) =>
-        `<button class="chip chip-primary ${state.filter === c.filter ? "active" : ""}" data-filter="${c.filter}">${c.label}</button>`
+        `<button class="chip chip-primary ${state.filter === c.filter ? "active" : ""}" type="button" data-filter="${escapeAttr(c.filter)}">${escapeHtml(c.label)}</button>`
       ).join("");
 
       const styleHtml = categories.map((c) => {
         const slug = c.slug || c.id;
-        return `<button class="chip chip-sub ${state.style === slug ? "active" : ""}" data-style="${slug}">${c.label || slug}</button>`;
+        const active = state.style === slug;
+        if (isAdmin()) {
+          return `
+            <span class="cat-pill ${active ? "active" : ""}">
+              <button class="chip chip-sub ${active ? "active" : ""}" type="button" data-style="${escapeAttr(slug)}">${escapeHtml(c.label || slug)}</button>
+              <button class="pencil-btn" type="button" data-edit-cat="${escapeAttr(c.id)}" title="${escapeAttr(tr.editTooltip)}" aria-label="${escapeAttr(tr.editTooltip)}">✎</button>
+            </span>
+          `;
+        }
+        return `<button class="chip chip-sub ${active ? "active" : ""}" type="button" data-style="${escapeAttr(slug)}">${escapeHtml(c.label || slug)}</button>`;
       }).join("");
 
       const plusCatHtml = isAdmin()
-        ? `<button class="chip chip-plus" type="button" id="openQuickCat">${tr.addCatPlus}</button>`
+        ? `<button class="chip chip-plus" type="button" id="openQuickCat">${escapeHtml(tr.addCatPlus)}</button>`
         : "";
 
       filtersSecondaryEl.innerHTML = styleHtml + plusCatHtml;
     }
 
-    function renderStyleSelect() {
+    function populateStyleSelect(selectEl, selectedValue = "") {
       const tr = t();
-      const current = itemStyleSelect.value;
       const opts = [
-        `<option value="">${tr.noStyle}</option>`,
+        `<option value="">${escapeHtml(tr.noStyle)}</option>`,
         ...categories.map((c) => {
           const slug = c.slug || c.id;
-          return `<option value="${slug}">${c.label || slug} (${slug})</option>`;
+          return `<option value="${escapeAttr(slug)}">${escapeHtml(c.label || slug)} (${escapeHtml(slug)})</option>`;
         })
       ];
-      itemStyleSelect.innerHTML = opts.join("");
-      if (current && categories.some((c) => (c.slug || c.id) === current)) {
-        itemStyleSelect.value = current;
+      selectEl.innerHTML = opts.join("");
+      if (selectedValue && categories.some((c) => (c.slug || c.id) === selectedValue)) {
+        selectEl.value = selectedValue;
       }
+    }
+
+    function renderStyleSelect() {
+      populateStyleSelect(itemStyleSelect, itemStyleSelect.value);
     }
 
     function renderCategoryList() {
       const tr = t();
       if (!auth.currentUser) { catList.innerHTML = ""; return; }
       if (!hasFirestoreCategories || categories.length === 0) {
-        catList.innerHTML = `<div class="meta">${tr.noCats}</div>`;
+        catList.innerHTML = `<div class="meta">${escapeHtml(tr.noCats)}</div>`;
         return;
       }
       catList.innerHTML = categories.map((c) => {
@@ -1025,10 +1203,13 @@
         return `
           <div class="admin-row">
             <div class="admin-row-info">
-              <div class="admin-row-title">${c.label || slug}</div>
-              <div class="admin-row-id">${slug} · order: ${c.order ?? 0}</div>
+              <div class="admin-row-title">${escapeHtml(c.label || slug)}</div>
+              <div class="admin-row-id">${escapeHtml(slug)} · order: ${escapeHtml(c.order ?? 0)}</div>
             </div>
-            <button class="btn btn-danger" type="button" data-del-cat="${c.id}">${tr.del}</button>
+            <div style="display:flex;gap:5px;">
+              <button class="pencil-btn" type="button" data-edit-cat="${escapeAttr(c.id)}" title="${escapeAttr(tr.editTooltip)}">✎</button>
+              <button class="btn btn-danger" type="button" data-del-cat="${escapeAttr(c.id)}">${escapeHtml(tr.del)}</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1038,16 +1219,19 @@
       const tr = t();
       if (!auth.currentUser) { adminList.innerHTML = ""; return; }
       if (!hasFirestoreDocs || items.length === 0) {
-        adminList.innerHTML = `<div class="meta">${tr.noCards}</div>`;
+        adminList.innerHTML = `<div class="meta">${escapeHtml(tr.noCards)}</div>`;
         return;
       }
       adminList.innerHTML = items.map((item) => `
         <div class="admin-row">
           <div class="admin-row-info">
-            <div class="admin-row-title">${item.title}</div>
-            <div class="admin-row-id">${item.id} · ${item.type}${item.style ? ` · ${item.style}` : ""}${item.type !== "live" ? ` · ⬇ ${item.downloads || 0}` : ""}</div>
+            <div class="admin-row-title">${escapeHtml(item.title)}</div>
+            <div class="admin-row-id">${escapeHtml(item.id)} · ${escapeHtml(item.type)}${item.style ? ` · ${escapeHtml(item.style)}` : ""}${item.type !== "live" ? ` · ⬇ ${item.downloads || 0}` : ""}</div>
           </div>
-          <button class="btn btn-danger" type="button" data-delete="${item.id}">${tr.del}</button>
+          <div style="display:flex;gap:5px;">
+            <button class="pencil-btn" type="button" data-edit-item="${escapeAttr(item.id)}" title="${escapeAttr(tr.editTooltip)}">✎</button>
+            <button class="btn btn-danger" type="button" data-delete="${escapeAttr(item.id)}">${escapeHtml(tr.del)}</button>
+          </div>
         </div>
       `).join("");
     }
@@ -1068,8 +1252,8 @@
         ? `
           <article class="card card-add" id="openQuickItem" role="button" tabindex="0">
             <div class="plus-circle">+</div>
-            <div class="add-label">${tr.addWallpaperCard}</div>
-            <div class="add-sub">${state.style ? `${tr.quickCatInfo(state.style)}` : tr.addWallpaperSub}</div>
+            <div class="add-label">${escapeHtml(tr.addWallpaperCard)}</div>
+            <div class="add-sub">${state.style ? escapeHtml(tr.quickCatInfo(state.style)) : escapeHtml(tr.addWallpaperSub)}</div>
           </article>
         `
         : "";
@@ -1082,21 +1266,28 @@
           const downloadsCount = item.downloads || 0;
           const action = isLive
             ? (hasBot()
-              ? `<a class="btn btn-primary" href="${tgLink(item.id)}" target="_blank" rel="noopener">★ ${item.priceStars || 10}</a>`
-              : `<button class="btn btn-primary" type="button" data-open="${item.id}">★ ${item.priceStars || 10}</button>`)
-            : `<a class="btn btn-neon-dl" href="${item.downloadUrl || "#"}" data-download="${item.id}" download>${tr.download}</a>`;
+              ? `<a class="btn btn-primary" href="${escapeAttr(tgLink(item.id))}" target="_blank" rel="noopener">★ ${item.priceStars || 10}</a>`
+              : `<button class="btn btn-primary" type="button" data-open="${escapeAttr(item.id)}">★ ${item.priceStars || 10}</button>`)
+            : `<a class="btn btn-neon-dl" href="${escapeAttr(item.downloadUrl || "#")}" data-download="${escapeAttr(item.id)}" download>${escapeHtml(tr.download)}</a>`;
+
+          const editBtnHtml = isAdmin()
+            ? `<button class="pencil-btn" type="button" data-edit-item="${escapeAttr(item.id)}" title="${escapeAttr(tr.editTooltip)}" aria-label="${escapeAttr(tr.editTooltip)}">✎</button>`
+            : "";
 
           return `
             <article class="card ${isLive ? "is-live" : ""}">
-              <div class="media" data-open="${item.id}">
-                <span class="badge ${isLive ? "live" : ""}">${isLive ? tr.badgeLive : tr.badgeFree}</span>
+              <div class="media" data-open="${escapeAttr(item.id)}">
+                <span class="badge ${isLive ? "live" : ""}">${isLive ? escapeHtml(tr.badgeLive) : escapeHtml(tr.badgeFree)}</span>
                 ${renderMediaElement(item, "", false)}
               </div>
               <div class="overlay">
-                <div class="title">${item.title}</div>
-                <div class="meta">${item.res || ""}${!isLive ? ` · ⬇ ${downloadsCount}` : ""}</div>
+                <div class="title-row">
+                  <div class="title">${escapeHtml(item.title)}</div>
+                  ${editBtnHtml}
+                </div>
+                <div class="meta">${escapeHtml(item.res || "")}${!isLive ? ` · ⬇ ${downloadsCount}` : ""}</div>
                 <div class="actions">
-                  <button class="btn btn-neon-view" data-open="${item.id}">${tr.view}</button>
+                  <button class="btn btn-neon-view" type="button" data-open="${escapeAttr(item.id)}">${escapeHtml(tr.view)}</button>
                   ${action}
                 </div>
               </div>
@@ -1109,6 +1300,37 @@
       renderCategoryList();
       renderAdminList();
       syncAdSlots();
+    }
+
+    function openEditCategory(catId) {
+      if (!isAdmin()) return;
+      const cat = categories.find((c) => c.id === catId || c.slug === catId);
+      if (!cat) return;
+      editingCategoryId = cat.id;
+      const tr = t();
+      document.getElementById("editCatSlugInfo").textContent = tr.editCatSlugInfo(cat.slug || cat.id);
+      document.getElementById("editCatLabel").value = cat.label || "";
+      document.getElementById("editCatOrder").value = cat.order ?? 1;
+      document.getElementById("editCatStatus").textContent = "";
+      editCatModal.showModal();
+    }
+
+    function openEditItem(itemId) {
+      if (!isAdmin()) return;
+      const item = items.find((x) => x.id === itemId);
+      if (!item) return;
+      editingItemId = item.id;
+      const tr = t();
+      document.getElementById("editItemIdInfo").textContent = tr.editItemIdInfo(item.id);
+      document.getElementById("editItemTitle").value = item.title || "";
+      document.getElementById("editItemType").value = item.type === "live" ? "live" : "free";
+      populateStyleSelect(editItemStyleSelect, item.style || "");
+      document.getElementById("editItemRes").value = item.res || "1290×2796";
+      document.getElementById("editItemStars").value = item.priceStars || 10;
+      document.getElementById("editItemPreview").value = item.preview || "";
+      document.getElementById("editItemDownload").value = item.downloadUrl || "";
+      document.getElementById("editItemStatus").textContent = "";
+      editItemModal.showModal();
     }
 
     document.querySelector(".lang-switch").addEventListener("click", (e) => {
@@ -1183,6 +1405,11 @@
     }
 
     filtersEl.addEventListener("click", (e) => {
+      const editCatBtn = e.target.closest("[data-edit-cat]");
+      if (editCatBtn) {
+        openEditCategory(editCatBtn.dataset.editCat);
+        return;
+      }
       if (e.target.closest("#openQuickCat")) {
         document.getElementById("quickCatLabel").value = "";
         document.getElementById("quickCatSlug").value = "";
@@ -1197,7 +1424,34 @@
       render();
     });
 
+    catList.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-edit-cat]");
+      if (editBtn) {
+        openEditCategory(editBtn.dataset.editCat);
+        return;
+      }
+      const tr = t();
+      const btn = e.target.closest("[data-del-cat]");
+      if (!btn) return;
+      const id = btn.dataset.delCat;
+      if (!confirm(tr.catConfirm(id))) return;
+      btn.disabled = true;
+      try {
+        await deleteDoc(doc(db, "categories", id));
+        adminStatus.textContent = tr.catDeleted(id);
+        await loadFromFirebase();
+      } catch (err) {
+        btn.disabled = false;
+        adminStatus.textContent = err.message;
+      }
+    });
+
     grid.addEventListener("click", (e) => {
+      const editItemBtn = e.target.closest("[data-edit-item]");
+      if (editItemBtn) {
+        openEditItem(editItemBtn.dataset.editItem);
+        return;
+      }
       if (e.target.closest("#openQuickItem")) {
         document.getElementById("quickItemCatInfo").textContent = t().quickCatInfo(state.style);
         document.getElementById("quickFileName").value = "";
@@ -1247,6 +1501,55 @@
         action.onclick = () => trackDownload(item.id);
       }
       previewModal.showModal();
+    });
+
+    document.getElementById("editCatSave").addEventListener("click", async () => {
+      if (!editingCategoryId) return;
+      const tr = t();
+      const cat = categories.find((c) => c.id === editingCategoryId);
+      const label = document.getElementById("editCatLabel").value.trim();
+      const order = Number(document.getElementById("editCatOrder").value) || 0;
+      const status = document.getElementById("editCatStatus");
+      if (!label) { status.textContent = tr.editCatNeed; return; }
+      try {
+        await updateDoc(doc(db, "categories", editingCategoryId), {
+          slug: cat?.slug || editingCategoryId,
+          label,
+          order
+        });
+        await loadFromFirebase();
+        editCatModal.close();
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    });
+
+    document.getElementById("editItemSave").addEventListener("click", async () => {
+      if (!editingItemId) return;
+      const tr = t();
+      const existing = items.find((x) => x.id === editingItemId);
+      const title = document.getElementById("editItemTitle").value.trim();
+      const type = document.getElementById("editItemType").value;
+      const preview = document.getElementById("editItemPreview").value.trim();
+      const status = document.getElementById("editItemStatus");
+      if (!title || !preview) { status.textContent = tr.itemNeed; return; }
+      try {
+        await updateDoc(doc(db, "wallpapers", editingItemId), {
+          title,
+          type,
+          mediaType: (type === "live" || isVideoUrl(preview) || isCloudinaryEmbed(preview)) ? "video" : "image",
+          style: editItemStyleSelect.value,
+          res: document.getElementById("editItemRes").value.trim() || "1290×2796",
+          priceStars: Number(document.getElementById("editItemStars").value) || 10,
+          preview,
+          downloadUrl: document.getElementById("editItemDownload").value.trim(),
+          downloads: existing?.downloads || 0
+        });
+        await loadFromFirebase();
+        editItemModal.close();
+      } catch (err) {
+        status.textContent = err.message;
+      }
     });
 
     document.getElementById("quickCatLabel").addEventListener("input", (e) => {
@@ -1348,23 +1651,6 @@
       }
     });
 
-    catList.addEventListener("click", async (e) => {
-      const tr = t();
-      const btn = e.target.closest("[data-del-cat]");
-      if (!btn) return;
-      const id = btn.dataset.delCat;
-      if (!confirm(tr.catConfirm(id))) return;
-      btn.disabled = true;
-      try {
-        await deleteDoc(doc(db, "categories", id));
-        adminStatus.textContent = tr.catDeleted(id);
-        await loadFromFirebase();
-      } catch (err) {
-        btn.disabled = false;
-        adminStatus.textContent = err.message;
-      }
-    });
-
     document.getElementById("saveItemBtn").addEventListener("click", async () => {
       const tr = t();
       const id = document.getElementById("itemId").value.trim();
@@ -1393,6 +1679,11 @@
     });
 
     adminList.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-edit-item]");
+      if (editBtn) {
+        openEditItem(editBtn.dataset.editItem);
+        return;
+      }
       const tr = t();
       const btn = e.target.closest("[data-delete]");
       if (!btn) return;
@@ -1413,6 +1704,14 @@
     document.getElementById("closeModal").addEventListener("click", () => {
       document.getElementById("modalMediaWrap").innerHTML = "";
       previewModal.close();
+    });
+    document.getElementById("closeEditCat").addEventListener("click", () => {
+      editingCategoryId = null;
+      editCatModal.close();
+    });
+    document.getElementById("closeEditItem").addEventListener("click", () => {
+      editingItemId = null;
+      editItemModal.close();
     });
     document.getElementById("closeQuickCat").addEventListener("click", () => quickCatModal.close());
     document.getElementById("closeQuickItem").addEventListener("click", () => quickItemModal.close());
