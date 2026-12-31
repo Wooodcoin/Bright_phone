@@ -973,8 +973,21 @@
         .replace(/'/g, "&#39;");
     }
 
-    function escapeAttr(val) {
-      return escapeHtml(val);
+    function getCategoryLabel(slug) {
+      if (!slug) return "";
+      const found = categories.find((c) => (c.slug || c.id) === slug);
+      return found?.label || slug.replace(/[_-]+/g, " ");
+    }
+
+    function buildWallpaperAlt(item) {
+      const title = (item.title || "Wallpaper").trim();
+      const catLabel = getCategoryLabel(item.style);
+      const res = (item.res || "1290×2796").trim();
+      const kind = item.type === "live" ? "live animated wallpaper" : "9:16 mobile wallpaper";
+      const parts = [title];
+      if (catLabel) parts.push(catLabel);
+      parts.push(res, kind);
+      return parts.filter(Boolean).join(" — ");
     }
 
     function isCloudinaryEmbed(url) {
@@ -995,17 +1008,18 @@
     function renderMediaElement(item, className = "", isModal = false) {
       const src = item.preview || item.downloadUrl || "";
       const poster = item.posterUrl || (isVideoUrl(src) ? "" : src);
+      const altText = buildWallpaperAlt(item);
 
       if (isCloudinaryEmbed(src)) {
-        return `<iframe class="${escapeAttr(className)}" src="${escapeAttr(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+        return `<iframe class="${escapeHtml(className)}" src="${escapeHtml(src)}" title="${escapeHtml(altText)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
       }
       if (item.mediaType === "video" || isVideoUrl(src)) {
-        const posterAttr = poster ? ` poster="${escapeAttr(poster)}"` : "";
+        const posterAttr = poster ? ` poster="${escapeHtml(poster)}"` : "";
         const preloadAttr = isModal ? "metadata" : "none";
         const controlsAttr = isModal ? " controls" : "";
-        return `<video class="${escapeAttr(className)}" src="${escapeAttr(src)}"${posterAttr} autoplay muted loop playsinline preload="${preloadAttr}"${controlsAttr}></video>`;
+        return `<video class="${escapeHtml(className)}" src="${escapeHtml(src)}"${posterAttr} aria-label="${escapeHtml(altText)}" autoplay muted loop playsinline preload="${preloadAttr}"${controlsAttr}></video>`;
       }
-      return `<img class="${escapeAttr(className)}" src="${escapeAttr(src)}" alt="${escapeAttr(t().altPrefix)} ${escapeAttr(item.title)}" loading="lazy" />`;
+      return `<img class="${escapeHtml(className)}" src="${escapeHtml(src)}" alt="${escapeHtml(altText)}" loading="lazy" />`;
     }
 
     function syncAdSlots() {
@@ -1148,7 +1162,7 @@
         { filter: "live", label: tr.live }
       ];
       filtersMainEl.innerHTML = baseChips.map((c) =>
-        `<button class="chip chip-primary ${state.filter === c.filter ? "active" : ""}" type="button" data-filter="${escapeAttr(c.filter)}">${escapeHtml(c.label)}</button>`
+        `<button class="chip chip-primary ${state.filter === c.filter ? "active" : ""}" type="button" data-filter="${escapeHtml(c.filter)}">${escapeHtml(c.label)}</button>`
       ).join("");
 
       const styleHtml = categories.map((c) => {
@@ -1157,12 +1171,12 @@
         if (isAdmin()) {
           return `
             <span class="cat-pill ${active ? "active" : ""}">
-              <button class="chip chip-sub ${active ? "active" : ""}" type="button" data-style="${escapeAttr(slug)}">${escapeHtml(c.label || slug)}</button>
-              <button class="pencil-btn" type="button" data-edit-cat="${escapeAttr(c.id)}" title="${escapeAttr(tr.editTooltip)}" aria-label="${escapeAttr(tr.editTooltip)}">✎</button>
+              <button class="chip chip-sub ${active ? "active" : ""}" type="button" data-style="${escapeHtml(slug)}">${escapeHtml(c.label || slug)}</button>
+              <button class="pencil-btn" type="button" data-edit-cat="${escapeHtml(c.id)}" title="${escapeHtml(tr.editTooltip)}" aria-label="${escapeHtml(tr.editTooltip)}">✎</button>
             </span>
           `;
         }
-        return `<button class="chip chip-sub ${active ? "active" : ""}" type="button" data-style="${escapeAttr(slug)}">${escapeHtml(c.label || slug)}</button>`;
+        return `<button class="chip chip-sub ${active ? "active" : ""}" type="button" data-style="${escapeHtml(slug)}">${escapeHtml(c.label || slug)}</button>`;
       }).join("");
 
       const plusCatHtml = isAdmin()
@@ -1178,7 +1192,7 @@
         `<option value="">${escapeHtml(tr.noStyle)}</option>`,
         ...categories.map((c) => {
           const slug = c.slug || c.id;
-          return `<option value="${escapeAttr(slug)}">${escapeHtml(c.label || slug)} (${escapeHtml(slug)})</option>`;
+          return `<option value="${escapeHtml(slug)}">${escapeHtml(c.label || slug)} (${escapeHtml(slug)})</option>`;
         })
       ];
       selectEl.innerHTML = opts.join("");
@@ -1207,8 +1221,8 @@
               <div class="admin-row-id">${escapeHtml(slug)} · order: ${escapeHtml(c.order ?? 0)}</div>
             </div>
             <div style="display:flex;gap:5px;">
-              <button class="pencil-btn" type="button" data-edit-cat="${escapeAttr(c.id)}" title="${escapeAttr(tr.editTooltip)}">✎</button>
-              <button class="btn btn-danger" type="button" data-del-cat="${escapeAttr(c.id)}">${escapeHtml(tr.del)}</button>
+              <button class="pencil-btn" type="button" data-edit-cat="${escapeHtml(c.id)}" title="${escapeHtml(tr.editTooltip)}">✎</button>
+              <button class="btn btn-danger" type="button" data-del-cat="${escapeHtml(c.id)}">${escapeHtml(tr.del)}</button>
             </div>
           </div>
         `;
@@ -1229,8 +1243,8 @@
             <div class="admin-row-id">${escapeHtml(item.id)} · ${escapeHtml(item.type)}${item.style ? ` · ${escapeHtml(item.style)}` : ""}${item.type !== "live" ? ` · ⬇ ${item.downloads || 0}` : ""}</div>
           </div>
           <div style="display:flex;gap:5px;">
-            <button class="pencil-btn" type="button" data-edit-item="${escapeAttr(item.id)}" title="${escapeAttr(tr.editTooltip)}">✎</button>
-            <button class="btn btn-danger" type="button" data-delete="${escapeAttr(item.id)}">${escapeHtml(tr.del)}</button>
+            <button class="pencil-btn" type="button" data-edit-item="${escapeHtml(item.id)}" title="${escapeHtml(tr.editTooltip)}">✎</button>
+            <button class="btn btn-danger" type="button" data-delete="${escapeHtml(item.id)}">${escapeHtml(tr.del)}</button>
           </div>
         </div>
       `).join("");
@@ -1266,17 +1280,17 @@
           const downloadsCount = item.downloads || 0;
           const action = isLive
             ? (hasBot()
-              ? `<a class="btn btn-primary" href="${escapeAttr(tgLink(item.id))}" target="_blank" rel="noopener">★ ${item.priceStars || 10}</a>`
-              : `<button class="btn btn-primary" type="button" data-open="${escapeAttr(item.id)}">★ ${item.priceStars || 10}</button>`)
-            : `<a class="btn btn-neon-dl" href="${escapeAttr(item.downloadUrl || "#")}" data-download="${escapeAttr(item.id)}" download>${escapeHtml(tr.download)}</a>`;
+              ? `<a class="btn btn-primary" href="${escapeHtml(tgLink(item.id))}" target="_blank" rel="noopener">★ ${item.priceStars || 10}</a>`
+              : `<button class="btn btn-primary" type="button" data-open="${escapeHtml(item.id)}">★ ${item.priceStars || 10}</button>`)
+            : `<a class="btn btn-neon-dl" href="${escapeHtml(item.downloadUrl || "#")}" data-download="${escapeHtml(item.id)}" download>${escapeHtml(tr.download)}</a>`;
 
           const editBtnHtml = isAdmin()
-            ? `<button class="pencil-btn" type="button" data-edit-item="${escapeAttr(item.id)}" title="${escapeAttr(tr.editTooltip)}" aria-label="${escapeAttr(tr.editTooltip)}">✎</button>`
+            ? `<button class="pencil-btn" type="button" data-edit-item="${escapeHtml(item.id)}" title="${escapeHtml(tr.editTooltip)}" aria-label="${escapeHtml(tr.editTooltip)}">✎</button>`
             : "";
 
           return `
             <article class="card ${isLive ? "is-live" : ""}">
-              <div class="media" data-open="${escapeAttr(item.id)}">
+              <div class="media" data-open="${escapeHtml(item.id)}">
                 <span class="badge ${isLive ? "live" : ""}">${isLive ? escapeHtml(tr.badgeLive) : escapeHtml(tr.badgeFree)}</span>
                 ${renderMediaElement(item, "", false)}
               </div>
@@ -1287,7 +1301,7 @@
                 </div>
                 <div class="meta">${escapeHtml(item.res || "")}${!isLive ? ` · ⬇ ${downloadsCount}` : ""}</div>
                 <div class="actions">
-                  <button class="btn btn-neon-view" type="button" data-open="${escapeAttr(item.id)}">${escapeHtml(tr.view)}</button>
+                  <button class="btn btn-neon-view" type="button" data-open="${escapeHtml(item.id)}">${escapeHtml(tr.view)}</button>
                   ${action}
                 </div>
               </div>
